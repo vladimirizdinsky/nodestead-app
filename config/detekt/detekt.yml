@@ -1,0 +1,30 @@
+# Overrides of detekt's default config (buildUponDefaultConfig = true).
+# ktlint rules run through detekt-formatting.
+
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+style:
+  MagicNumber:
+    # Design tokens (colors, sizes) are numbers by nature.
+    excludes: ['**/ui/theme/**', '**/test/**', '**/*Test/**', '**/*.gradle.kts']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreDefaultParameters: true
+
+formatting:
+  # Compose style: PascalCase composables and trailing lambdas.
+  FunctionNaming:
+    active: false
+  # ktlint's import ordering differs from Android Studio's default; IDE does it.
+  ImportOrdering:
+    active: false
