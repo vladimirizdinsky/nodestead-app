@@ -12,7 +12,7 @@
 - Branch naming: `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`.
 - Commits and PR titles follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `test:`, `refactor:`). PRs are squash-merged with the PR title as the commit message.
 - Every PR links its issue (`Closes #<number>`) and lists how it was tested.
-- Never merge without the owner's approval.
+- **Never merge.** The owner's merge is the approval. See `docs/workflow.md`.
 
 ## Privacy (public repository)
 - Never commit secrets, tokens, keystores or passwords.
@@ -36,7 +36,9 @@
   ./gradlew :androidApp:assembleDebug
   ./gradlew :composeApp:testAndroidHostTest
   ./gradlew :composeApp:compileKotlinIosSimulatorArm64
+  ./gradlew detekt lint
   ```
+- CI (`.github/workflows/ci.yml`) runs the same checks on every PR; static analysis config is in `config/detekt/detekt.yml`.
 
 ## Build notes
 - AGP 9 compiles Kotlin itself – do not apply `org.jetbrains.kotlin.android`.
