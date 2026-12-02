@@ -29,4 +29,4 @@ Requirements: JDK 17+, Android SDK (API 37).
 
 Development is issue-driven and done together with Claude (AI):
 features are agreed on, written down as GitHub issues, approved by the owner,
-implemented in pull requests and merged only after the owner's review. See [docs/workflow.md](docs/workflow.md). See also [CONTRIBUTING.md](CONTRIBUTING.md).
+implemented in pull requests and merged only after the owner's review. See [docs/workflow.md](docs/workflow.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
