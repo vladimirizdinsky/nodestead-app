@@ -32,6 +32,12 @@ Only the owner can trigger Claude – events from anyone else are skipped.
 
 Tip for PR reviews: write all review comments without `@claude`, then one PR comment such as
 `@claude please address the review comments` – Claude handles them in one run.
+Two `@claude` comments in quick succession on the same issue/PR may cancel the earlier one (GitHub keeps only one
+pending run per issue/PR), so put all review notes into one `@claude` comment.
+
+**Changes to `.github/workflows/` are done from the chat session only.** GitHub does not allow the Claude GitHub App
+to push workflow files (it has no `workflows` permission). If an issue needs such a change, Claude on GitHub says so
+in a comment and stops.
 
 ## Pull requests
 
