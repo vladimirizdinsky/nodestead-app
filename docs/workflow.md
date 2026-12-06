@@ -56,6 +56,24 @@ in a comment and stops.
 - **The owner's merge is the approval.** The owner reviews and merges (or enables auto-merge).
   Claude never merges. Bugs found after merge become a new issue.
 
+## Releases (`.github/workflows/release.yml`)
+
+1. Every merge to `main` updates a **release PR** opened by release-please: new version in `version.txt` and
+   `CHANGELOG.md`, computed from the Conventional Commit titles since the last release
+   (`fix:` → patch, `feat:` → minor; before 1.0.0 a breaking change bumps the minor version).
+2. **Merging the release PR** (after CI is green) creates the tag `vX.Y.Z` and the GitHub Release.
+3. The job *Signed APK* builds the release APK signed with the release keystore and attaches to the release:
+   `nodestead-X.Y.Z.apk`, `nodestead-X.Y.Z.apk.sha256` and `release.json`
+   (`versionName`, `versionCode`, `requiredApiVersion`, `apk`, `sha256`, `signed`).
+4. The Raspberry Pi picks the release up from there (server issue).
+
+Locally: `./gradlew :androidApp:releaseInfo` writes the same files to `androidApp/build/release/`
+(unsigned unless the `SIGNING_*` environment variables are set).
+
+Secrets: `RELEASE_PLEASE_TOKEN` (fine-grained PAT for this repo: Contents + Pull requests read & write – CI does not
+run on PRs created with the default token), `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
+`SIGNING_KEY_PASSWORD`.
+
 ## Repository settings (applied by the owner)
 
 **Settings → General → Pull Requests**

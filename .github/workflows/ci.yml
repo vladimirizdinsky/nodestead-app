@@ -31,7 +31,7 @@ jobs:
         run: ./gradlew :androidApp:assembleDebug
 
       - name: Unit tests
-        run: ./gradlew :composeApp:testAndroidHostTest
+        run: ./gradlew :composeApp:testAndroidHostTest :build-logic:convention:test
 
       - name: Compile iOS targets
         run: ./gradlew :composeApp:compileKotlinIosSimulatorArm64 :composeApp:compileKotlinIosArm64
