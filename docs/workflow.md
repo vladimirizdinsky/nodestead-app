@@ -10,6 +10,7 @@ Nodestead is developed issue by issue together with Claude (AI). The owner is
 | `proposed` | Written by Claude, waiting for the owner |
 | `approved` | Approved by the owner – Claude may implement it |
 | `blocked` | Waiting for another issue (often in another repo) |
+| `epic` | Large feature split into sub-issues – never implemented itself |
 | `bootstrap` | Setup task implemented from the chat, before the Claude Action exists |
 
 1. A new feature is agreed on in chat; Claude writes it down as an issue labeled `proposed`.
@@ -29,6 +30,7 @@ Only the owner can trigger Claude – events from anyone else are skipped.
 | comments `@claude …` on a `proposed` issue | updates the issue (no code) or asks a question |
 | comments `@claude …` on a PR | changes the PR branch accordingly |
 | the issue needs a change in another repo | Claude creates a `proposed` issue there, writes `Blocked by …` here and adds `blocked` |
+| adds `approved` to an issue that is too large or mixes several concerns | Claude does not implement it – it creates `proposed` sub-issues, labels the issue `epic`, replaces `approved` with `proposed` and explains the split in a comment |
 
 Models: the implementation runs on **Claude Opus**; it delegates smaller tasks to **Sonnet subagents** defined in
 `.claude/agents/` – `explorer` (finds relevant code), `test-runner` (runs the checks), `reviewer` (reviews the diff
@@ -42,6 +44,37 @@ pending run per issue/PR), so put all review notes into one `@claude` comment.
 **Changes to `.github/workflows/` are done from the chat session only.** GitHub does not allow the Claude GitHub App
 to push workflow files (it has no `workflows` permission). If an issue needs such a change, Claude on GitHub says so
 in a comment and stops.
+
+## Issue size and epics
+
+No huge PRs: every PR implements **one small, reviewable issue**.
+
+- **One issue = one PR.** An issue is small enough when its PR can be reviewed in one sitting: guideline
+  **up to ~400 changed lines** (excluding generated files and lock files) and **one concern** (e.g. an API change,
+  an implementation, a UI screen – not all at once).
+- **Large feature → epic:**
+  - the parent issue is labeled **`epic`**: goal, overall design and an ordered list of steps; it is never
+    implemented itself
+  - each step is a **GitHub sub-issue** under it with its own scope, acceptance criteria and PR; dependencies are
+    written as `Blocked by …` (+ label `blocked`)
+  - sub-issues may live in other repos (`nodestead-app`, `nodestead-server`, `nodestead-drivers`)
+  - the owner approves sub-issues one by one (or all at once)
+- **From the chat session:** a large feature agreed in chat is written down directly as an epic with sub-issues.
+- **Claude on GitHub:** if an `approved` issue is too large or mixes several concerns, Claude **does not implement
+  it**. Instead it creates `proposed` sub-issues under it, labels it `epic`, replaces `approved` with `proposed` and
+  explains the split in a comment.
+- The `reviewer` subagent flags a PR that is too large or goes beyond its issue.
+
+## Breaking changes
+
+A change is breaking when it breaks compatibility – e.g. an older app no longer works with the server, stored data
+or configuration has to be migrated, or a public API/class of a library changes incompatibly.
+
+- **In the issue** (written from the chat session or on GitHub): a section **`Breaking change`** says what breaks,
+  who is affected and the expected version impact (before 1.0.0 a minor bump, after 1.0.0 a major bump).
+- **In the PR:** the title is marked with `!` (e.g. `feat!: …`, `fix(api)!: …`) and the description contains a line
+  `BREAKING CHANGE: …`, so release-please bumps the version correctly.
+- The `reviewer` subagent checks whether the change is breaking and, if so, whether it is marked correctly.
 
 ## Pull requests
 
