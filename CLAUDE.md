@@ -25,7 +25,8 @@
 - `composeApp` – Kotlin Multiplatform module with shared logic and **Compose Multiplatform** UI. Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
 - `androidApp` – thin Android entry point (`MainActivity` → `App()`).
 - `build-logic` – convention plugins (`nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
-- Versions live only in `gradle/libs.versions.toml`.
+- Versions of libraries and tools live only in `gradle/libs.versions.toml`.
+- The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
 - Package: `io.github.vladimirizdinsky.nodestead`.
 
 ## UI rules
@@ -37,7 +38,7 @@
 - Before opening a PR, run:
   ```
   ./gradlew :androidApp:assembleDebug
-  ./gradlew :composeApp:testAndroidHostTest
+  ./gradlew :composeApp:testAndroidHostTest :build-logic:convention:test
   ./gradlew :composeApp:compileKotlinIosSimulatorArm64
   ./gradlew detekt lint
   ```

@@ -7,8 +7,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.vladimirizdinsky.nodestead"
-        versionCode = 1
-        versionName = "0.1.0"
+        // versionCode / versionName come from version.txt (nodestead.android.application)
     }
 }
 
