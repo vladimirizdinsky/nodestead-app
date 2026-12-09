@@ -76,6 +76,19 @@ or configuration has to be migrated, or a public API/class of a library changes 
   `BREAKING CHANGE: …`, so release-please bumps the version correctly.
 - The `reviewer` subagent checks whether the change is breaking and, if so, whether it is marked correctly.
 
+## Cross-repo issues and automatic unblocking
+
+- The Claude Action's own token only reaches the repository it runs in. For issues in the other Nodestead
+  repositories Claude uses `scripts/gh-cross-repo.sh`, which runs `gh` with the secret **`CROSS_REPO_TOKEN`**
+  (owner's fine-grained token: Issues read & write on the three repositories) and allows issue operations only.
+- A waiting issue always gets a comment **`Blocked by vladimirizdinsky/<repo>#<number>`** (this full form) and the
+  label `blocked`.
+- **`unblock.yml`**: when an issue is closed as completed, every open `blocked` issue in the three repositories that
+  names it is checked. If nothing else blocks it, `blocked` is removed and a comment `@claude … please continue`
+  (posted with the owner's token) lets Claude continue automatically. Otherwise only a note is added.
+- If `CROSS_REPO_TOKEN` is missing or expired, Claude starts its comment with **Action needed:** and posts the text of
+  the needed issue, and `unblock.yml` fails visibly.
+
 ## Pull requests
 
 - One PR per issue. Branches created by the Claude Action: `claude/<issue>-<title words>`; branches opened from the chat
