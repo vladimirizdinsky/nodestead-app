@@ -17,6 +17,13 @@
 - Every PR links its issue (`Closes #<number>`) and lists how it was tested.
 - **Never merge.** The owner's merge is the approval. See `docs/workflow.md`.
 
+## Issue size, epics and breaking changes
+- **One issue = one PR.** An issue must be reviewable in one sitting: guideline **up to ~400 changed lines** (excluding generated files and lock files) and **one concern** (e.g. API change, implementation, UI screen – not all at once).
+- **Large feature → epic:** a parent issue labeled **`epic`** (goal, overall design, ordered list of steps; never implemented itself) with **GitHub sub-issues** under it, each with its own scope, acceptance criteria and PR. Dependencies are written as `Blocked by …` (+ label `blocked`). Sub-issues may live in other repos (`nodestead-app`, `nodestead-server`, `nodestead-drivers`). The owner approves sub-issues one by one (or all at once).
+- **From the chat session:** a large feature agreed in chat is written down directly as an epic with sub-issues.
+- **On GitHub:** if an `approved` issue is too large or mixes several concerns, do **not** implement it. Create `proposed` sub-issues under it, label it `epic`, replace `approved` with `proposed` and explain the split in a comment.
+- **Breaking changes:** when writing an issue whose change breaks compatibility (an older app no longer works with the server, stored data or configuration must be migrated, a public API/class of a library changes incompatibly), add a section **`Breaking change`** – what breaks, who is affected and the expected version impact (before 1.0.0 minor bump, after 1.0.0 major bump). The PR title is marked with `!` (e.g. `feat!: …`, `fix(api)!: …`) and the PR description contains a line `BREAKING CHANGE: …`.
+
 ## Privacy (public repository)
 - Never commit secrets, tokens, keystores or passwords.
 - Never commit real device data: brands, models, device names, rooms, IP addresses, keys. The public repo knows only **device types** and capabilities. Mock/sample data uses fictional names (e.g. "Living room heater").
