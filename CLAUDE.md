@@ -44,6 +44,7 @@
 
 ## Testing
 - Every change comes with tests where it makes sense (`commonTest` for shared logic).
+- Test function names use **camelCase** (e.g. `fun statusReturnsVersions()`), never backtick names with spaces – they are not supported on all Kotlin targets and we keep one style everywhere.
 - Before opening a PR, run:
   ```
   ./gradlew :androidApp:assembleDebug
