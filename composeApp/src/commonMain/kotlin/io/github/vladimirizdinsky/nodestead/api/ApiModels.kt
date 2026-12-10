@@ -1,0 +1,26 @@
+package io.github.vladimirizdinsky.nodestead.api
+
+import kotlinx.serialization.Serializable
+
+/** Body of `GET /api/status` (`Status` in `openapi.yaml`). */
+@Serializable
+data class Status(
+    val apiVersion: String,
+    val minAppVersion: String,
+    val latestAppVersion: String,
+    val maintenance: Maintenance,
+)
+
+/** Maintenance state (`Maintenance` in `openapi.yaml`). `until` is an ISO 8601 date-time. */
+@Serializable
+data class Maintenance(
+    val active: Boolean,
+    val message: String? = null,
+    val until: String? = null,
+)
+
+/** Body of a `503` maintenance response (`MaintenanceStatus` in `openapi.yaml`). */
+@Serializable
+data class MaintenanceStatus(
+    val maintenance: Maintenance,
+)
