@@ -31,9 +31,14 @@
 - Never commit real device data: brands, models, device names, rooms, IP addresses, keys. The public repo knows only **device types** and capabilities. Mock/sample data uses fictional names (e.g. "Living room heater").
 
 ## Architecture
-- `composeApp` – Kotlin Multiplatform module with shared logic and **Compose Multiplatform** UI. Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
+- **Modules** (multi-module, like the previous heater app):
+  - `composeApp` – the app shell: theme, navigation, wiring of the modules; the only iOS framework (`ComposeApp`). Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
+  - `core:<name>` – shared infrastructure without UI, e.g. `core:network` (Ktor client, `ApiResult`, API models).
+  - `feature:<name>` – one module per feature, packages `data` / `domain` / `ui`. A new feature is a new module.
+  - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
+  - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.feature` for `feature`) – no build configuration copied into module build files. The Android namespace comes from the module path.
 - `androidApp` – thin Android entry point (`MainActivity` → `App()`).
-- `build-logic` – convention plugins (`nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
+- `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
 - Versions of libraries and tools live only in `gradle/libs.versions.toml`.
 - The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
 - Package: `io.github.vladimirizdinsky.nodestead`.
@@ -43,13 +48,13 @@
 - Typography and shapes are defined in `ui/theme/Theme.kt`.
 
 ## Testing
-- Every change comes with tests where it makes sense (`commonTest` for shared logic).
+- Every change comes with tests where it makes sense (`commonTest` of the module for shared logic).
 - Test function names use **camelCase** (e.g. `fun statusReturnsVersions()`), never backtick names with spaces – they are not supported on all Kotlin targets and we keep one style everywhere.
 - Before opening a PR, run:
   ```
   ./gradlew :androidApp:assembleDebug
-  ./gradlew :composeApp:testAndroidHostTest :build-logic:convention:test
-  ./gradlew :composeApp:compileKotlinIosSimulatorArm64
+  ./gradlew testAndroidHostTest :build-logic:convention:test
+  ./gradlew compileKotlinIosSimulatorArm64
   ./gradlew detekt lint
   ```
 - CI (`.github/workflows/ci.yml`) runs the same checks on every PR; static analysis config is in `config/detekt/detekt.yml`.

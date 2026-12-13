@@ -1,4 +1,4 @@
-package io.github.vladimirizdinsky.nodestead.api
+package io.github.vladimirizdinsky.nodestead.core.network
 
 import kotlinx.serialization.Serializable
 

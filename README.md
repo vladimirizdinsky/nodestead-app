@@ -11,8 +11,10 @@ Nodestead talks to a self-hosted server ([nodestead-server](https://github.com/v
 
 | Module | Purpose |
 |---|---|
-| `composeApp` | Shared UI (Compose Multiplatform) and logic for Android and iOS |
+| `composeApp` | App shell for Android and iOS (Compose Multiplatform): theme, navigation, wiring of the modules |
+| `core/network` | Ktor API client for the Nodestead server |
 | `androidApp` | Android application entry point |
+| `feature/<name>` | One module per feature (added with the feature) |
 | `build-logic` | Gradle convention plugins |
 
 ## Build
@@ -21,7 +23,7 @@ Requirements: JDK 17+, Android SDK (API 37).
 
 ```bash
 ./gradlew :androidApp:assembleDebug          # Android debug APK
-./gradlew :composeApp:testAndroidHostTest    # unit tests
+./gradlew testAndroidHostTest                # unit tests of all modules
 ./gradlew detekt lint                        # static analysis
 ```
 

@@ -1,4 +1,4 @@
-package io.github.vladimirizdinsky.nodestead.api
+package io.github.vladimirizdinsky.nodestead.core.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation

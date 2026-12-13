@@ -1,4 +1,4 @@
-package io.github.vladimirizdinsky.nodestead.api
+package io.github.vladimirizdinsky.nodestead.core.network
 
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse

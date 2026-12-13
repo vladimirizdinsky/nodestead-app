@@ -43,4 +43,6 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 nodestead-kmp-compose = { id = "nodestead.kmp.compose" }
+nodestead-kmp-library = { id = "nodestead.kmp.library" }
+nodestead-kmp-feature = { id = "nodestead.kmp.feature" }
 nodestead-android-application = { id = "nodestead.android.application" }
