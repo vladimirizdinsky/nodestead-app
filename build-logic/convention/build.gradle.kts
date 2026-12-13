@@ -21,6 +21,14 @@ gradlePlugin {
             id = "nodestead.kmp.compose"
             implementationClass = "KmpComposeConventionPlugin"
         }
+        register("kmpLibrary") {
+            id = "nodestead.kmp.library"
+            implementationClass = "KmpLibraryConventionPlugin"
+        }
+        register("kmpFeature") {
+            id = "nodestead.kmp.feature"
+            implementationClass = "KmpFeatureConventionPlugin"
+        }
         register("androidApplication") {
             id = "nodestead.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"

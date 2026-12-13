@@ -31,10 +31,10 @@ jobs:
         run: ./gradlew :androidApp:assembleDebug
 
       - name: Unit tests
-        run: ./gradlew :composeApp:testAndroidHostTest :build-logic:convention:test
+        run: ./gradlew testAndroidHostTest :build-logic:convention:test
 
       - name: Compile iOS targets
-        run: ./gradlew :composeApp:compileKotlinIosSimulatorArm64 :composeApp:compileKotlinIosArm64
+        run: ./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64
 
       - name: Static analysis (detekt + ktlint)
         run: ./gradlew detekt
