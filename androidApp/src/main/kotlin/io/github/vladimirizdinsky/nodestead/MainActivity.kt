@@ -9,6 +9,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { App() }
+        // Debug builds talk to the development server; release builds have no server address until onboarding exists
+        val server = if (BuildConfig.DEBUG) developmentServerConfig(BuildConfig.VERSION_NAME) else null
+        setContent { App(server) }
     }
 }

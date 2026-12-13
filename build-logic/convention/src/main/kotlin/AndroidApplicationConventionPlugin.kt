@@ -49,6 +49,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
             buildFeatures {
                 compose = true
+                // BuildConfig.DEBUG selects the debug-only development server URL
+                buildConfig = true
             }
         }
 
