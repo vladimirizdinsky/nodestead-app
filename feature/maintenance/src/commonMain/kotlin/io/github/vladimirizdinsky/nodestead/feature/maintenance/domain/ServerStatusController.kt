@@ -12,7 +12,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** Default interval between status checks while the server is in maintenance or unavailable. */
-val DefaultRetryInterval: Duration = 10.seconds
+val DEFAULT_RETRY_INTERVAL: Duration = 10.seconds
 
 /**
  * Tracks whether the server is available.
@@ -28,7 +28,7 @@ val DefaultRetryInterval: Duration = 10.seconds
 class ServerStatusController(
     private val api: ServerStatusApi,
     private val scope: CoroutineScope,
-    private val retryInterval: Duration = DefaultRetryInterval,
+    private val retryInterval: Duration = DEFAULT_RETRY_INTERVAL,
 ) {
     private val mutableState = MutableStateFlow<ServerState>(ServerState.Loading)
     val state: StateFlow<ServerState> = mutableState.asStateFlow()
