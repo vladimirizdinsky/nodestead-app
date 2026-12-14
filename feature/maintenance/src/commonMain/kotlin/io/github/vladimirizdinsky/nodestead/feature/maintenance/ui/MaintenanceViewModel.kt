@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusApi
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -20,7 +19,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** Default interval between status checks while the server is in maintenance or unavailable. */
-val DefaultRetryInterval: Duration = 10.seconds
+val DEFAULT_RETRY_INTERVAL: Duration = 10.seconds
 
 /**
  * Tracks whether the server is available (MVI).
@@ -31,26 +30,16 @@ val DefaultRetryInterval: Duration = 10.seconds
  *   the next check. A check already running is not duplicated.
  * - [MaintenanceIntent.ReportMaintenance] lets any other API call that got [ApiResult.Maintenance] switch to the
  *   maintenance state.
- * - While the server is down, `GET /api/status` is retried every `retryInterval` until it answers `200`; then
+ * - While the server is down, `GET /api/status` is retried every [retryInterval] until it answers `200`; then
  *   [MaintenanceEffect.ServerBack] is emitted.
  *
- * All work runs in [viewModelScope] (the main thread); the state changes only through [reduce].
+ * All work runs in [viewModelScope] (the main thread; tests replace it with `Dispatchers.setMain`); the state
+ * changes only through [reduce].
  */
-class MaintenanceViewModel : ViewModel {
-    private val api: ServerStatusApi
-    private val retryInterval: Duration
-
-    constructor(api: ServerStatusApi) : super() {
-        this.api = api
-        this.retryInterval = DefaultRetryInterval
-    }
-
-    /** For tests: runs in [scope] instead of the main thread and retries every [retryInterval]. */
-    internal constructor(api: ServerStatusApi, retryInterval: Duration, scope: CoroutineScope) : super(scope) {
-        this.api = api
-        this.retryInterval = retryInterval
-    }
-
+class MaintenanceViewModel(
+    private val api: ServerStatusApi,
+    private val retryInterval: Duration = DEFAULT_RETRY_INTERVAL,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(MaintenanceUiState())
     val state: StateFlow<MaintenanceUiState> = mutableState.asStateFlow()
 

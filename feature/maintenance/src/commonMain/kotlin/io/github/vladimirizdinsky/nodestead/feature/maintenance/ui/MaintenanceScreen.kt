@@ -15,8 +15,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 
-private const val Title = "Maintenance"
-private const val GenericMessage = "Server is unavailable, retrying…"
+private const val TITLE = "Maintenance"
+private const val GENERIC_MESSAGE = "Server is unavailable, retrying…"
 
 /** Shown instead of the app content while [MaintenanceUiState.isDown]; renders only [state]. */
 @Composable
@@ -30,12 +30,12 @@ fun MaintenanceScreen(state: MaintenanceUiState, modifier: Modifier = Modifier) 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = Title,
+            text = TITLE,
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = maintenance?.message ?: GenericMessage,
+            text = maintenance?.message ?: GENERIC_MESSAGE,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,

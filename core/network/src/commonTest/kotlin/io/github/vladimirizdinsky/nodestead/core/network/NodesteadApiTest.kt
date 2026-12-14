@@ -66,7 +66,7 @@ class NodesteadApiTest {
         val status = assertIs<ApiResult.Success<Status>>(result).value
         assertEquals(Maintenance(active = false, message = null, until = null), status.maintenance)
         assertEquals("http://server.test/api/status", request?.url.toString())
-        assertEquals("0.1.1", request?.headers?.get(AppVersionHeader))
+        assertEquals("0.1.1", request?.headers?.get(APP_VERSION_HEADER))
     }
 
     @Test

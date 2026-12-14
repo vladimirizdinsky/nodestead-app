@@ -1,18 +1,28 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.ui
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
 import io.github.vladimirizdinsky.nodestead.core.network.Maintenance
 import io.github.vladimirizdinsky.nodestead.core.network.Status
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -49,8 +59,25 @@ class MaintenanceViewModelTest {
         }
     }
 
-    private fun TestScope.viewModel(api: ServerStatusApi) =
-        MaintenanceViewModel(api, retryInterval, backgroundScope)
+    /** Holds the ViewModel of the test, so [tearDown] can clear it and cancel its `viewModelScope`. */
+    private val viewModelStore = ViewModelStore()
+
+    @BeforeTest
+    fun setUp() {
+        // viewModelScope runs on Dispatchers.Main; runTest shares the scheduler of this dispatcher
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        viewModelStore.clear()
+        Dispatchers.resetMain()
+    }
+
+    private fun viewModel(api: ServerStatusApi): MaintenanceViewModel {
+        val factory = viewModelFactory { initializer { MaintenanceViewModel(api, retryInterval) } }
+        return ViewModelProvider.create(viewModelStore, factory)[MaintenanceViewModel::class]
+    }
 
     /** Collects all effects of [viewModel] for the rest of the test. */
     private fun TestScope.effectsOf(viewModel: MaintenanceViewModel): List<MaintenanceEffect> {

@@ -6,16 +6,19 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.verify
 import kotlin.test.Test
+import kotlin.time.Duration
 
 /**
  * Static Koin check (JVM only): every definition of [appModules] finds its constructor dependencies. [extraTypes] are
- * constructor parameters that are not Koin definitions (passed directly or created inside the definition).
+ * constructor parameters that are not Koin definitions (passed directly, created inside the definition or
+ * left at their default value).
  */
 class AppModulesVerifyTest {
     private val extraTypes = listOf(
         HttpClientEngine::class,
         HttpClientConfig::class,
         String::class,
+        Duration::class,
     )
 
     @OptIn(KoinExperimentalAPI::class)

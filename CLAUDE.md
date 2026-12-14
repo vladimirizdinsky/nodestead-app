@@ -51,6 +51,11 @@
 - The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
 - Package: `io.github.vladimirizdinsky.nodestead`.
 
+## Code style
+- **Constants in SCREAMING_SNAKE_CASE**: `const val`, and top-level / `object` `val`s holding a fixed value (strings, numbers, URLs, durations; also `expect` / `actual` vals that are constants per platform), e.g. `DEVELOPMENT_SERVER_URL`, `APP_VERSION_HEADER`. detekt enforces this only for `const val` (`TopLevelPropertyNaming.constantPattern`); the rest is checked in review.
+- **Design tokens** in `ui/theme` (colors, dimensions, shapes) are **PascalCase**, e.g. `Primary40`.
+- Everything else (including configured instances such as `apiJson`) is normal **camelCase**.
+
 ## UI rules
 - All colors come from `ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme`. **No hardcoded colors** anywhere else.
 - Typography and shapes are defined in `ui/theme/Theme.kt`.
