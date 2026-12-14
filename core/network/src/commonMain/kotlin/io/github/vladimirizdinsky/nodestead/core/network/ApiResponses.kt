@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlin.coroutines.cancellation.CancellationException
 
 /** JSON configuration shared by all API calls. Unknown fields are ignored. */
-internal val ApiJson = Json { ignoreUnknownKeys = true }
+internal val apiJson = Json { ignoreUnknownKeys = true }
 
 /** Thrown into [ApiResult.Failure] when the server answers with an unexpected status code. */
 class UnexpectedStatusException(val status: HttpStatusCode) : Exception("Unexpected HTTP status $status")
@@ -41,7 +41,7 @@ internal suspend inline fun <reified T> apiCall(request: () -> HttpResponse): Ap
 internal suspend fun HttpResponse.maintenanceOrNull(): Maintenance? =
     try {
         val text = bodyAsText()
-        if (text.isBlank()) null else ApiJson.decodeFromString<MaintenanceStatus>(text).maintenance
+        if (text.isBlank()) null else apiJson.decodeFromString<MaintenanceStatus>(text).maintenance
     } catch (_: IllegalArgumentException) {
         null // not a MaintenanceStatus (SerializationException is an IllegalArgumentException)
     } catch (_: IOException) {

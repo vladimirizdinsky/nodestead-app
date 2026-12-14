@@ -5,7 +5,7 @@ import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-private const val BasePackage = "io.github.vladimirizdinsky.nodestead"
+private const val BASE_PACKAGE = "io.github.vladimirizdinsky.nodestead"
 
 /**
  * Android namespace derived from the module path:
@@ -14,7 +14,7 @@ private const val BasePackage = "io.github.vladimirizdinsky.nodestead"
 internal fun Project.defaultNamespace(): String = namespaceFor(path)
 
 internal fun namespaceFor(projectPath: String): String =
-    (listOf(BasePackage) + projectPath.split(':').filter { it.isNotEmpty() }.map { it.replace("-", "") })
+    (listOf(BASE_PACKAGE) + projectPath.split(':').filter { it.isNotEmpty() }.map { it.replace("-", "") })
         .joinToString(".")
 
 /**
