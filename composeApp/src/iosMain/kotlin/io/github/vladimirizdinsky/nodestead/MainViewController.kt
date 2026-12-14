@@ -16,5 +16,6 @@ private const val UnknownVersion = "0.0.0"
 fun MainViewController(): UIViewController {
     val appVersion = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
     val server = if (Platform.isDebugBinary) developmentServerConfig(appVersion ?: UnknownVersion) else null
+    initKoin(server)
     return ComposeUIViewController { App(server) }
 }

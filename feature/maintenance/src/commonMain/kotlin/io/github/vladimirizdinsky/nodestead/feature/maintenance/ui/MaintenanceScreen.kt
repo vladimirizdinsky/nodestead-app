@@ -18,10 +18,10 @@ import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerSta
 private const val Title = "Maintenance"
 private const val GenericMessage = "Server is unavailable, retrying…"
 
-/** Shown instead of the app content while [state] is [ServerState.Maintenance] or [ServerState.Unavailable]. */
+/** Shown instead of the app content while [MaintenanceUiState.isDown]; renders only [state]. */
 @Composable
-fun MaintenanceScreen(state: ServerState, modifier: Modifier = Modifier) {
-    val maintenance = state as? ServerState.Maintenance
+fun MaintenanceScreen(state: MaintenanceUiState, modifier: Modifier = Modifier) {
+    val maintenance = state.serverState as? ServerState.Maintenance
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -56,6 +56,10 @@ fun MaintenanceScreen(state: ServerState, modifier: Modifier = Modifier) {
 @Composable
 private fun MaintenanceScreenPreview() {
     MaterialTheme {
-        MaintenanceScreen(ServerState.Maintenance(message = "Upgrading the server", until = "2026-01-01T12:00:00Z"))
+        MaintenanceScreen(
+            MaintenanceUiState(
+                ServerState.Maintenance(message = "Upgrading the server", until = "2026-01-01T12:00:00Z"),
+            ),
+        )
     }
 }

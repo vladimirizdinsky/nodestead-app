@@ -37,7 +37,15 @@
   - `feature:<name>` – one module per feature, packages `data` / `domain` / `ui`. A new feature is a new module.
   - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
   - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.feature` for `feature`) – no build configuration copied into module build files. The Android namespace comes from the module path.
-- `androidApp` – thin Android entry point (`MainActivity` → `App()`).
+- `androidApp` – thin Android entry point (`NodesteadApplication` starts Koin, `MainActivity` → `App()`).
+- **MVI:** every screen has, in `feature:<name>/ui`:
+  - one immutable `UiState` (`data class`) exposed as `StateFlow<UiState>`
+  - a sealed `Intent` for user actions, handled by a single `fun onIntent(intent: Intent)` – no other public methods for actions
+  - a sealed `Effect` for one-off events (navigation, snackbar) exposed as a `Flow` (e.g. a `Channel`)
+  - state changes only through a reducer (`state.update { reduce(it, …) }`), no scattered mutations
+  - no MVI library – plain ViewModel (`org.jetbrains.androidx.lifecycle`) + `StateFlow`
+- **ViewModels:** screen state lives in a ViewModel in `feature:<name>/ui`; composables only render the `UiState` and send `Intent`s. Tests send an `Intent` and assert the resulting `UiState` / `Effect`.
+- **Koin:** objects are created only through Koin. Each module provides its own Koin module (e.g. `networkModule` in `core:network`, `maintenanceModule` in `feature:<name>/di`); `composeApp` collects them (`appModules`) and the entry points start Koin once per process (`initKoin`). A Koin test checks that all modules resolve. No `remember { SomeService(...) }` for services / clients in composables; `App.kt` contains no object wiring.
 - `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
 - Versions of libraries and tools live only in `gradle/libs.versions.toml`.
 - The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
