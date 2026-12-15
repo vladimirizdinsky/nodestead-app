@@ -1,7 +1,5 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.data
 
-import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
-import io.github.vladimirizdinsky.nodestead.core.network.Maintenance
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.ktor.client.HttpClient
@@ -62,14 +60,5 @@ class ServerStatusRepositoryImplTest {
         val result = repository(HttpStatusCode.InternalServerError, "").getServerState()
 
         assertTrue(result.isFailure)
-    }
-
-    @Test
-    fun maintenanceResultMapsToServerState() {
-        assertEquals(ServerState.Unavailable, ApiResult.Maintenance(null).toServerState())
-        assertEquals(
-            ServerState.Maintenance("Backup", null),
-            ApiResult.Maintenance(Maintenance(active = true, message = "Backup")).toServerState(),
-        )
     }
 }

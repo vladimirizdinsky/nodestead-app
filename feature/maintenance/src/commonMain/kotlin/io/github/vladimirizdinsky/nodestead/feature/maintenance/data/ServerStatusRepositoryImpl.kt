@@ -15,10 +15,10 @@ class ServerStatusRepositoryImpl(private val api: NodesteadApi) : ServerStatusRe
 }
 
 /**
- * The server state after any API call answered `503`: [ServerState.Maintenance] with the details of the maintenance
+ * The server state after `503`: [ServerState.Maintenance] with the details of the maintenance
  * body, [ServerState.Unavailable] without a body.
  */
-fun ApiResult.Maintenance.toServerState(): ServerState {
+private fun ApiResult.Maintenance.toServerState(): ServerState {
     val body = maintenance ?: return ServerState.Unavailable
     return ServerState.Maintenance(body.message, body.until)
 }
