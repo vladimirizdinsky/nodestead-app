@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -59,7 +60,7 @@ class MaintenanceViewModelTest {
         }
     }
 
-    /** Holds the ViewModel of the test, so [tearDown] can clear it and cancel its `viewModelScope`. */
+    /** Holds the ViewModel of the test, so [runViewModelTest] can clear it and cancel its `viewModelScope`. */
     private val viewModelStore = ViewModelStore()
 
     @BeforeTest
@@ -70,8 +71,20 @@ class MaintenanceViewModelTest {
 
     @AfterTest
     fun tearDown() {
-        viewModelStore.clear()
         Dispatchers.resetMain()
+    }
+
+    /**
+     * [runTest] that clears the ViewModel at the end of the test body. While the server is down, the polling loop
+     * schedules a new `delay` forever; `runTest` would keep advancing virtual time to drain it and never finish, so
+     * the `viewModelScope` has to be cancelled before `runTest` reaches the end of the body.
+     */
+    private fun runViewModelTest(body: suspend TestScope.() -> Unit): TestResult = runTest {
+        try {
+            body()
+        } finally {
+            viewModelStore.clear()
+        }
     }
 
     private fun viewModel(api: ServerStatusApi): MaintenanceViewModel {
@@ -87,12 +100,12 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun stateIsLoadingBeforeTheFirstCheck() = runTest {
+    fun stateIsLoadingBeforeTheFirstCheck() = runViewModelTest {
         assertEquals(MaintenanceUiState(ServerState.Loading), viewModel(FakeStatusApi(ok)).state.value)
     }
 
     @Test
-    fun okResponseGivesNormal() = runTest {
+    fun okResponseGivesNormal() = runViewModelTest {
         val api = FakeStatusApi(ok)
         val viewModel = viewModel(api)
         val effects = effectsOf(viewModel)
@@ -106,7 +119,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun maintenanceWithBodyGivesMaintenanceWithMessageAndUntil() = runTest {
+    fun maintenanceWithBodyGivesMaintenanceWithMessageAndUntil() = runViewModelTest {
         val viewModel = viewModel(FakeStatusApi(maintenance))
 
         viewModel.onIntent(MaintenanceIntent.Check)
@@ -116,7 +129,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun maintenanceWithoutBodyGivesUnavailable() = runTest {
+    fun maintenanceWithoutBodyGivesUnavailable() = runViewModelTest {
         val viewModel = viewModel(FakeStatusApi(unavailable))
 
         viewModel.onIntent(MaintenanceIntent.Check)
@@ -126,7 +139,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun retriesWhileDownAndStopsPollingWhenStatusReturnsOk() = runTest {
+    fun retriesWhileDownAndStopsPollingWhenStatusReturnsOk() = runViewModelTest {
         val api = FakeStatusApi(maintenance, unavailable, ok)
         val viewModel = viewModel(api)
         val effects = effectsOf(viewModel)
@@ -153,7 +166,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun noRetryBeforeTheInterval() = runTest {
+    fun noRetryBeforeTheInterval() = runViewModelTest {
         val api = FakeStatusApi(maintenance)
         val viewModel = viewModel(api)
 
@@ -166,7 +179,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun repeatedCheckWhileRunningIsNotDuplicated() = runTest {
+    fun repeatedCheckWhileRunningIsNotDuplicated() = runViewModelTest {
         val api = FakeStatusApi(ok)
         val viewModel = viewModel(api)
 
@@ -178,7 +191,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun reportMaintenanceFromAnotherCallSwitchesToMaintenance() = runTest {
+    fun reportMaintenanceFromAnotherCallSwitchesToMaintenance() = runViewModelTest {
         val api = FakeStatusApi(ok, maintenance, ok)
         val viewModel = viewModel(api)
         val effects = effectsOf(viewModel)
@@ -202,7 +215,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun reportMaintenanceWithoutBodySwitchesToUnavailable() = runTest {
+    fun reportMaintenanceWithoutBodySwitchesToUnavailable() = runViewModelTest {
         val viewModel = viewModel(FakeStatusApi(ok))
 
         viewModel.onIntent(MaintenanceIntent.ReportMaintenance(unavailable))
@@ -211,7 +224,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun repeatedReportsStartOnlyOnePollingLoop() = runTest {
+    fun repeatedReportsStartOnlyOnePollingLoop() = runViewModelTest {
         val api = FakeStatusApi(maintenance)
         val viewModel = viewModel(api)
 
@@ -224,7 +237,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun failureKeepsTheCurrentStateAndRetryingContinues() = runTest {
+    fun failureKeepsTheCurrentStateAndRetryingContinues() = runViewModelTest {
         val api = FakeStatusApi(maintenance, ApiResult.Failure(IllegalStateException("offline")), ok)
         val viewModel = viewModel(api)
 
@@ -240,7 +253,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun failedFirstCheckStaysLoading() = runTest {
+    fun failedFirstCheckStaysLoading() = runViewModelTest {
         val viewModel = viewModel(FakeStatusApi(ApiResult.Failure(IllegalStateException("offline"))))
 
         viewModel.onIntent(MaintenanceIntent.Check)
@@ -250,7 +263,7 @@ class MaintenanceViewModelTest {
     }
 
     @Test
-    fun checkWhileDownReturningOkStopsPolling() = runTest {
+    fun checkWhileDownReturningOkStopsPolling() = runViewModelTest {
         val api = FakeStatusApi(maintenance, ok)
         val viewModel = viewModel(api)
         val effects = effectsOf(viewModel)
