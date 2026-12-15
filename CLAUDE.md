@@ -42,8 +42,18 @@
   - one immutable `UiState` (`data class`) exposed as `StateFlow<UiState>`
   - a sealed `Intent` for user actions, handled by a single `fun onIntent(intent: Intent)` – no other public methods for actions
   - a sealed `Effect` for one-off events (navigation, snackbar) exposed as a `Flow` (e.g. a `Channel`)
-  - state changes only through a reducer (`state.update { reduce(it, …) }`), no scattered mutations
+  - state changes only through a reducer (`_state.update { reduce(it, …) }`), no scattered mutations
   - no MVI library – plain ViewModel (`org.jetbrains.androidx.lifecycle`) + `StateFlow`
+  - mutable state is a **backing property with an underscore**; the public read-only property has the same name without it:
+    ```kotlin
+    private val _state = MutableStateFlow(MaintenanceUiState())
+    val state: StateFlow<MaintenanceUiState> = _state.asStateFlow()
+
+    private val _effects = Channel<MaintenanceEffect>(Channel.BUFFERED)
+    val effects: Flow<MaintenanceEffect> = _effects.receiveAsFlow()
+    ```
+  - `state` is **singular** (one current value), `effects` is **plural** (a stream of many one-off events); the sealed types stay singular (`MaintenanceUiState`, `MaintenanceIntent`, `MaintenanceEffect`)
+  - the same pattern for any other mutable flow exposed by a class (`_x` private, `x` public read-only) – no `mutableX` names
 - **ViewModels:** screen state lives in a ViewModel in `feature:<name>/ui`; composables only render the `UiState` and send `Intent`s. Tests send an `Intent` and assert the resulting `UiState` / `Effect`.
 - **Koin:** objects are created only through Koin. Each module provides its own Koin module (e.g. `networkModule` in `core:network`, `maintenanceModule` in `feature:<name>/di`); `composeApp` collects them (`appModules`) and the entry points start Koin once per process (`initKoin`). A Koin test checks that all modules resolve. No `remember { SomeService(...) }` for services / clients in composables; `App.kt` contains no object wiring.
 - `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.

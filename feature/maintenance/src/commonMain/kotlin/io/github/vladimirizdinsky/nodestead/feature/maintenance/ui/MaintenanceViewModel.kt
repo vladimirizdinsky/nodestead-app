@@ -40,11 +40,11 @@ class MaintenanceViewModel(
     private val api: ServerStatusApi,
     private val retryInterval: Duration = DEFAULT_RETRY_INTERVAL,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(MaintenanceUiState())
-    val state: StateFlow<MaintenanceUiState> = mutableState.asStateFlow()
+    private val _state = MutableStateFlow(MaintenanceUiState())
+    val state: StateFlow<MaintenanceUiState> = _state.asStateFlow()
 
-    private val effects = Channel<MaintenanceEffect>(Channel.BUFFERED)
-    val effect: Flow<MaintenanceEffect> = effects.receiveAsFlow()
+    private val _effects = Channel<MaintenanceEffect>(Channel.BUFFERED)
+    val effects: Flow<MaintenanceEffect> = _effects.receiveAsFlow()
 
     private var checkJob: Job? = null
     private var retryJob: Job? = null
@@ -62,15 +62,15 @@ class MaintenanceViewModel(
     }
 
     private fun handle(result: ApiResult<*>) {
-        val wasDown = mutableState.value.isDown
+        val wasDown = _state.value.isDown
         // the state changes only in the reducer; below are the side effects of the transition (retrying, effect)
-        mutableState.update { reduce(it, result) }
-        val isDown = mutableState.value.isDown
+        _state.update { reduce(it, result) }
+        val isDown = _state.value.isDown
         when {
             isDown -> startRetrying()
             wasDown -> {
                 stopRetrying()
-                effects.trySend(MaintenanceEffect.ServerBack)
+                _effects.trySend(MaintenanceEffect.ServerBack)
             }
         }
     }
@@ -78,7 +78,7 @@ class MaintenanceViewModel(
     private fun startRetrying() {
         if (retryJob?.isActive == true) return
         retryJob = viewModelScope.launch {
-            while (mutableState.value.isDown) {
+            while (_state.value.isDown) {
                 delay(retryInterval)
                 handle(api.getStatus())
             }

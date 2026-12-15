@@ -95,7 +95,7 @@ class MaintenanceViewModelTest {
     /** Collects all effects of [viewModel] for the rest of the test. */
     private fun TestScope.effectsOf(viewModel: MaintenanceViewModel): List<MaintenanceEffect> {
         val effects = mutableListOf<MaintenanceEffect>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effect.toList(effects) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }
         return effects
     }
 
