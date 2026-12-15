@@ -2,9 +2,8 @@ package io.github.vladimirizdinsky.nodestead.feature.maintenance.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -24,20 +23,19 @@ val DEFAULT_RETRY_INTERVAL: Duration = 10.seconds
 /**
  * Tracks whether the server is available (MVI).
  *
- * - [MaintenanceIntent.Check] calls `GET /api/status`: `200` → [ServerState.Normal], `503` with a body →
- *   [ServerState.Maintenance], `503` without a body → [ServerState.Unavailable]. Other failures (e.g. no connection)
- *   keep the current state, so a failed first check stays [ServerState.Loading] (the app shows its content) until
- *   the next check. A check already running is not duplicated.
- * - [MaintenanceIntent.ReportMaintenance] lets any other API call that got [ApiResult.Maintenance] switch to the
- *   maintenance state.
- * - While the server is down, `GET /api/status` is retried every [retryInterval] until it answers `200`; then
+ * - [MaintenanceIntent.Check] runs [checkServerStatus] (`GET /api/status`): `200` → [ServerState.Normal], `503` with
+ *   a body → [ServerState.Maintenance], `503` without a body → [ServerState.Unavailable]. Failures (e.g. no
+ *   connection) keep the current state, so a failed first check stays [ServerState.Loading] (the app shows its
+ *   content) until the next check. A check already running is not duplicated.
+ * - [MaintenanceIntent.ReportMaintenance] lets any other API call that got `503` switch to the maintenance state.
+ * - While the server is down, the check is retried every [retryInterval] until it answers `200`; then
  *   [MaintenanceEffect.ServerBack] is emitted.
  *
  * All work runs in [viewModelScope] (the main thread; tests replace it with `Dispatchers.setMain`); the state
  * changes only through [reduce].
  */
 class MaintenanceViewModel(
-    private val api: ServerStatusApi,
+    private val checkServerStatus: CheckServerStatusUseCase,
     private val retryInterval: Duration = DEFAULT_RETRY_INTERVAL,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MaintenanceUiState())
@@ -52,16 +50,16 @@ class MaintenanceViewModel(
     fun onIntent(intent: MaintenanceIntent) {
         when (intent) {
             MaintenanceIntent.Check -> check()
-            is MaintenanceIntent.ReportMaintenance -> handle(intent.result)
+            is MaintenanceIntent.ReportMaintenance -> handle(Result.success(intent.serverState))
         }
     }
 
     private fun check() {
         if (checkJob?.isActive == true) return
-        checkJob = viewModelScope.launch { handle(api.getStatus()) }
+        checkJob = viewModelScope.launch { handle(checkServerStatus()) }
     }
 
-    private fun handle(result: ApiResult<*>) {
+    private fun handle(result: Result<ServerState>) {
         val wasDown = mutableState.value.isDown
         // the state changes only in the reducer; below are the side effects of the transition (retrying, effect)
         mutableState.update { reduce(it, result) }
@@ -80,7 +78,7 @@ class MaintenanceViewModel(
         retryJob = viewModelScope.launch {
             while (mutableState.value.isDown) {
                 delay(retryInterval)
-                handle(api.getStatus())
+                handle(checkServerStatus())
             }
         }
     }
@@ -92,16 +90,5 @@ class MaintenanceViewModel(
 }
 
 /** Reducer: the next state after a status [result]. Failures keep the current state. */
-internal fun reduce(state: MaintenanceUiState, result: ApiResult<*>): MaintenanceUiState = when (result) {
-    is ApiResult.Success -> state.copy(serverState = ServerState.Normal)
-    is ApiResult.Maintenance -> {
-        val maintenance = result.maintenance
-        val serverState = if (maintenance == null) {
-            ServerState.Unavailable
-        } else {
-            ServerState.Maintenance(maintenance.message, maintenance.until)
-        }
-        state.copy(serverState = serverState)
-    }
-    is ApiResult.Failure -> state
-}
+internal fun reduce(state: MaintenanceUiState, result: Result<ServerState>): MaintenanceUiState =
+    result.fold(onSuccess = { state.copy(serverState = it) }, onFailure = { state })
