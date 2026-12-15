@@ -7,27 +7,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusApi
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusController
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.isDown
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceIntent
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceScreen
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
 import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
-import io.ktor.client.HttpClient
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Root of the app. With a [server] the app checks its status on start and resume and shows the maintenance screen
- * while it is in maintenance or unavailable; without one (no server address yet) only the content is shown.
+ * Root of the app (theme and top-level switch). With a [server] the app checks its status on start and resume and
+ * shows the maintenance screen while it is in maintenance or unavailable; without one (no server address yet) only
+ * the content is shown. Objects come from Koin, started by the entry point with [initKoin] for the same [server].
  */
 @Composable
 @Preview
@@ -40,27 +36,19 @@ fun App(server: ServerConfig? = null) {
             if (server == null) {
                 Content(modifier)
             } else {
-                ServerAwareContent(server, modifier)
+                ServerAwareContent(modifier)
             }
         }
     }
 }
 
 @Composable
-private fun ServerAwareContent(server: ServerConfig, modifier: Modifier) {
-    val scope = rememberCoroutineScope()
-    val httpClient = remember(server) { HttpClient() }
-    DisposableEffect(httpClient) {
-        onDispose { httpClient.close() }
-    }
-    val controller = remember(server, httpClient) {
-        val api = NodesteadApi(httpClient, server.baseUrl, server.appVersion)
-        ServerStatusController(ServerStatusApi { api.getStatus() }, scope)
-    }
+private fun ServerAwareContent(modifier: Modifier) {
+    val viewModel = koinViewModel<MaintenanceViewModel>()
     // ON_RESUME is also delivered right after start, so this covers both app start and resume
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.check() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(MaintenanceIntent.Check) }
 
-    val state by controller.state.collectAsState()
+    val state by viewModel.state.collectAsState()
     if (state.isDown) {
         MaintenanceScreen(state, modifier)
     } else {
