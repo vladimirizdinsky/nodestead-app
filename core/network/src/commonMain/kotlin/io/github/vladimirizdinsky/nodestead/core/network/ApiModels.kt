@@ -24,3 +24,11 @@ data class Maintenance(
 data class MaintenanceStatus(
     val maintenance: Maintenance,
 )
+
+/** Body of `GET /api/me` (`User` in `openapi.yaml`); [role] is `admin`, `user` or `visitor`. */
+@Serializable
+data class User(
+    val id: String,
+    val name: String,
+    val role: String,
+)

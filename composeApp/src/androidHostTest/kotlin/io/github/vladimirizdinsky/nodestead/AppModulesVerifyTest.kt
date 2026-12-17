@@ -1,5 +1,6 @@
 package io.github.vladimirizdinsky.nodestead
 
+import android.content.Context
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -15,6 +16,7 @@ import kotlin.time.Duration
  */
 class AppModulesVerifyTest {
     private val extraTypes = listOf(
+        Context::class,
         HttpClientEngine::class,
         HttpClientConfig::class,
         String::class,

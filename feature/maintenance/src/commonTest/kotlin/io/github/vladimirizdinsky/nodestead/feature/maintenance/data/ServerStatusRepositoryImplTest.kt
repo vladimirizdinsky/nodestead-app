@@ -1,6 +1,8 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.data
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
+import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -19,7 +21,12 @@ class ServerStatusRepositoryImplTest {
     private fun repository(status: HttpStatusCode, body: String): ServerStatusRepositoryImpl {
         val engine = MockEngine { respond(body, status, jsonHeaders) }
         return ServerStatusRepositoryImpl(
-            NodesteadApi(HttpClient(engine), baseUrl = "http://server.test", appVersion = "0.1.0"),
+            NodesteadApi(
+                HttpClient(engine),
+                sessionStore = SessionStore(NoSecureStorage),
+                baseUrl = "http://server.test",
+                appVersion = "0.1.0",
+            ),
         )
     }
 
@@ -61,4 +68,13 @@ class ServerStatusRepositoryImplTest {
 
         assertTrue(result.isFailure)
     }
+}
+
+/** Storage without a session. */
+private object NoSecureStorage : SecureStorage {
+    override fun read(): String? = null
+
+    override fun write(value: String) = Unit
+
+    override fun delete() = Unit
 }
