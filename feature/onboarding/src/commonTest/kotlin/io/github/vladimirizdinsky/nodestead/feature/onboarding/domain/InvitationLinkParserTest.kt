@@ -45,6 +45,33 @@ class InvitationLinkParserTest {
     }
 
     @Test
+    fun httpLocalHostNamesAreValid() {
+        listOf(
+            "http://nodestead.local:8080",
+            "http://hub.home.local",
+            "http://nodestead.home.arpa:8080",
+            "http://nodestead.lan",
+            "http://raspberrypi:8080",
+            "http://nodestead",
+        ).forEach { server ->
+            assertEquals(valid(server), parseInvitationLink("$server/invite/abc123"), server)
+        }
+    }
+
+    @Test
+    fun httpIpv6LoopbackAndLinkLocalAreValid() {
+        listOf(
+            "http://[::1]:8080",
+            "http://[0:0:0:0:0:0:0:1]",
+            "http://[fe80::1]:8080",
+            "http://[febf::1]",
+            "http://[fe80:0:0:0:1:2:3:4]",
+        ).forEach { server ->
+            assertEquals(valid(server), parseInvitationLink("$server/invite/abc123"), server)
+        }
+    }
+
+    @Test
     fun httpPublicAddressesAreRejected() {
         listOf(
             "http://home.example.org",
@@ -56,6 +83,15 @@ class InvitationLinkParserTest {
             "http://[2001:db8::1]",
             "http://[fd::1]",
             "http://localhost.example.org",
+            "http://nodestead.local.example.org",
+            "http://nodestead.example.lan.com",
+            "http://home.arpa.example.org",
+            "http://[::2]",
+            "http://[::]",
+            "http://[fec0::1]",
+            "http://[fe7f::1]",
+            "http://[::ffff:192.168.1.1]",
+            "http://[fd12::1::2]",
         ).forEach { server ->
             assertEquals(insecure, parseInvitationLink("$server/invite/abc123"), server)
         }

@@ -31,8 +31,10 @@ Requirements: JDK 17+, Android SDK (API 37).
 
 The app has no fixed server address. On first start it shows onboarding: the user pastes the invitation link
 (`http(s)://<host>[:port]/invite/<code>`) and enters a name, and the app saves the session (server address +
-device token). Plain `http` is accepted only for private / local addresses (`10/8`, `172.16/12`, `192.168/16`,
-`127/8`, `localhost`, `fd00::/8`); every other server must use `https`.
+device token). Plain `http` is accepted only for private / local addresses: IPv4 `10/8`, `172.16/12`,
+`192.168/16`, `127/8`; IPv6 `::1`, `fd00::/8`, `fe80::/10`; single-label host names (e.g. `localhost`,
+`raspberrypi`) and names under `.local`, `.home.arpa` or `.lan` (e.g. `nodestead.local`). Every other server must
+use `https`.
 
 - **Android** allows cleartext traffic in `network_security_config.xml`; the link parser enforces the rule above.
   The encrypted session (`nodestead_session` shared preferences) is excluded from Auto Backup and device-to-device

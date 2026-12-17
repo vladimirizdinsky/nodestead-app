@@ -15,7 +15,7 @@ data class OnboardingUiState(
         get() = !isJoining && link.isNotBlank() && name.trim().length in 1..MAX_NAME_LENGTH
 }
 
-/** Actions sent to [OnboardingViewModel.onIntent]. */
+/** User intents sent to [OnboardingViewModel.onIntent]. */
 sealed interface OnboardingIntent {
     data class LinkChanged(val link: String) : OnboardingIntent
 
