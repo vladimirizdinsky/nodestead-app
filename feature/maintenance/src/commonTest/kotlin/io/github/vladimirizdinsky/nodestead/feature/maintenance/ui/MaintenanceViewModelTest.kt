@@ -4,11 +4,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
-import io.github.vladimirizdinsky.nodestead.core.network.Maintenance
-import io.github.vladimirizdinsky.nodestead.core.network.Status
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
@@ -30,31 +27,24 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MaintenanceViewModelTest {
-    private val ok = ApiResult.Success(
-        Status(
-            apiVersion = "1.1.0",
-            minAppVersion = "0.1.0",
-            latestAppVersion = "0.2.0",
-            maintenance = Maintenance(active = false),
-        ),
-    )
-    private val maintenance = ApiResult.Maintenance(
-        Maintenance(active = true, message = "Upgrading", until = "2026-01-01T12:00:00Z"),
-    )
-    private val unavailable = ApiResult.Maintenance(null)
+    private val upgrading = ServerState.Maintenance("Upgrading", "2026-01-01T12:00:00Z")
+    private val ok = Result.success<ServerState>(ServerState.Normal)
+    private val maintenance = Result.success<ServerState>(upgrading)
+    private val unavailable = Result.success<ServerState>(ServerState.Unavailable)
+    private val offline = Result.failure<ServerState>(IllegalStateException("offline"))
     private val retryInterval = 5.seconds
 
     private val normalState = MaintenanceUiState(ServerState.Normal)
-    private val upgradingState = MaintenanceUiState(ServerState.Maintenance("Upgrading", "2026-01-01T12:00:00Z"))
+    private val upgradingState = MaintenanceUiState(upgrading)
     private val unavailableState = MaintenanceUiState(ServerState.Unavailable)
 
-    /** Fake `GET /api/status`: returns the queued results in order, the last one repeatedly. */
-    private class FakeStatusApi(vararg results: ApiResult<Status>) : ServerStatusApi {
-        private val queue = ArrayDeque(results.toList())
+    /** Fake [CheckServerStatusUseCase]: returns the queued results in order, the last one repeatedly. */
+    private class FakeCheckServerStatus(results: List<Result<ServerState>>) : CheckServerStatusUseCase {
+        private val queue = ArrayDeque(results)
         var calls = 0
             private set
 
-        override suspend fun getStatus(): ApiResult<Status> {
+        override suspend fun invoke(): Result<ServerState> {
             calls++
             return if (queue.size > 1) queue.removeFirst() else queue.first()
         }
@@ -87,8 +77,8 @@ class MaintenanceViewModelTest {
         }
     }
 
-    private fun viewModel(api: ServerStatusApi): MaintenanceViewModel {
-        val factory = viewModelFactory { initializer { MaintenanceViewModel(api, retryInterval) } }
+    private fun viewModel(checkServerStatus: CheckServerStatusUseCase): MaintenanceViewModel {
+        val factory = viewModelFactory { initializer { MaintenanceViewModel(checkServerStatus, retryInterval) } }
         return ViewModelProvider.create(viewModelStore, factory)[MaintenanceViewModel::class]
     }
 
@@ -101,26 +91,28 @@ class MaintenanceViewModelTest {
 
     @Test
     fun stateIsLoadingBeforeTheFirstCheck() = runViewModelTest {
-        assertEquals(MaintenanceUiState(ServerState.Loading), viewModel(FakeStatusApi(ok)).state.value)
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(ok)))
+
+        assertEquals(MaintenanceUiState(ServerState.Loading), viewModel.state.value)
     }
 
     @Test
     fun okResponseGivesNormal() = runViewModelTest {
-        val api = FakeStatusApi(ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check)
         val effects = effectsOf(viewModel)
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
 
         assertEquals(normalState, viewModel.state.value)
-        assertEquals(1, api.calls)
+        assertEquals(1, check.calls)
         assertEquals(emptyList(), effects)
     }
 
     @Test
     fun maintenanceWithBodyGivesMaintenanceWithMessageAndUntil() = runViewModelTest {
-        val viewModel = viewModel(FakeStatusApi(maintenance))
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(maintenance)))
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
@@ -130,7 +122,7 @@ class MaintenanceViewModelTest {
 
     @Test
     fun maintenanceWithoutBodyGivesUnavailable() = runViewModelTest {
-        val viewModel = viewModel(FakeStatusApi(unavailable))
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(unavailable)))
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
@@ -140,73 +132,73 @@ class MaintenanceViewModelTest {
 
     @Test
     fun retriesWhileDownAndStopsPollingWhenStatusReturnsOk() = runViewModelTest {
-        val api = FakeStatusApi(maintenance, unavailable, ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(maintenance, unavailable, ok))
+        val viewModel = viewModel(check)
         val effects = effectsOf(viewModel)
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
-        assertEquals(1, api.calls)
+        assertEquals(1, check.calls)
 
         advanceTimeBy(retryInterval)
         runCurrent()
-        assertEquals(2, api.calls)
+        assertEquals(2, check.calls)
         assertEquals(unavailableState, viewModel.state.value)
         assertEquals(emptyList(), effects)
 
         advanceTimeBy(retryInterval)
         runCurrent()
-        assertEquals(3, api.calls)
+        assertEquals(3, check.calls)
         assertEquals(normalState, viewModel.state.value)
         assertEquals(listOf<MaintenanceEffect>(MaintenanceEffect.ServerBack), effects)
 
         advanceTimeBy(retryInterval * 10)
         runCurrent()
-        assertEquals(3, api.calls)
+        assertEquals(3, check.calls)
     }
 
     @Test
     fun noRetryBeforeTheInterval() = runViewModelTest {
-        val api = FakeStatusApi(maintenance)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(maintenance))
+        val viewModel = viewModel(check)
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
         advanceTimeBy(retryInterval - 1.seconds)
         runCurrent()
 
-        assertEquals(1, api.calls)
+        assertEquals(1, check.calls)
     }
 
     @Test
     fun repeatedCheckWhileRunningIsNotDuplicated() = runViewModelTest {
-        val api = FakeStatusApi(ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check)
 
         viewModel.onIntent(MaintenanceIntent.Check)
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
 
-        assertEquals(1, api.calls)
+        assertEquals(1, check.calls)
     }
 
     @Test
     fun reportMaintenanceFromAnotherCallSwitchesToMaintenance() = runViewModelTest {
-        val api = FakeStatusApi(ok, maintenance, ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(ok, maintenance, ok))
+        val viewModel = viewModel(check)
         val effects = effectsOf(viewModel)
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
         assertEquals(normalState, viewModel.state.value)
 
         viewModel.onIntent(
-            MaintenanceIntent.ReportMaintenance(ApiResult.Maintenance(Maintenance(active = true, message = "Backup"))),
+            MaintenanceIntent.ReportMaintenance(ServerState.Maintenance("Backup", null)),
         )
 
         assertEquals(MaintenanceUiState(ServerState.Maintenance("Backup", null)), viewModel.state.value)
         advanceTimeBy(retryInterval)
         runCurrent()
-        assertEquals(2, api.calls)
+        assertEquals(2, check.calls)
         assertEquals(upgradingState, viewModel.state.value)
         advanceTimeBy(retryInterval)
         runCurrent()
@@ -216,30 +208,30 @@ class MaintenanceViewModelTest {
 
     @Test
     fun reportMaintenanceWithoutBodySwitchesToUnavailable() = runViewModelTest {
-        val viewModel = viewModel(FakeStatusApi(ok))
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(ok)))
 
-        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(unavailable))
+        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(ServerState.Unavailable))
 
         assertEquals(unavailableState, viewModel.state.value)
     }
 
     @Test
     fun repeatedReportsStartOnlyOnePollingLoop() = runViewModelTest {
-        val api = FakeStatusApi(maintenance)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(maintenance))
+        val viewModel = viewModel(check)
 
-        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(maintenance))
-        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(unavailable))
+        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(upgrading))
+        viewModel.onIntent(MaintenanceIntent.ReportMaintenance(ServerState.Unavailable))
         advanceTimeBy(retryInterval)
         runCurrent()
 
-        assertEquals(1, api.calls)
+        assertEquals(1, check.calls)
     }
 
     @Test
     fun failureKeepsTheCurrentStateAndRetryingContinues() = runViewModelTest {
-        val api = FakeStatusApi(maintenance, ApiResult.Failure(IllegalStateException("offline")), ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(maintenance, offline, ok))
+        val viewModel = viewModel(check)
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
@@ -254,7 +246,7 @@ class MaintenanceViewModelTest {
 
     @Test
     fun failedFirstCheckStaysLoading() = runViewModelTest {
-        val viewModel = viewModel(FakeStatusApi(ApiResult.Failure(IllegalStateException("offline"))))
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(offline)))
 
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
@@ -264,8 +256,8 @@ class MaintenanceViewModelTest {
 
     @Test
     fun checkWhileDownReturningOkStopsPolling() = runViewModelTest {
-        val api = FakeStatusApi(maintenance, ok)
-        val viewModel = viewModel(api)
+        val check = FakeCheckServerStatus(listOf(maintenance, ok))
+        val viewModel = viewModel(check)
         val effects = effectsOf(viewModel)
         viewModel.onIntent(MaintenanceIntent.Check)
         runCurrent()
@@ -277,6 +269,6 @@ class MaintenanceViewModelTest {
 
         advanceTimeBy(retryInterval * 10)
         runCurrent()
-        assertEquals(2, api.calls)
+        assertEquals(2, check.calls)
     }
 }

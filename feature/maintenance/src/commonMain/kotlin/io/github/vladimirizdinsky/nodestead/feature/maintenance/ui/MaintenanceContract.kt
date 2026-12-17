@@ -1,6 +1,5 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.ui
 
-import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.isDown
 
@@ -16,8 +15,11 @@ sealed interface MaintenanceIntent {
     /** Check the server status now (sent on `ON_RESUME`, which also covers app start). */
     data object Check : MaintenanceIntent
 
-    /** Another API call got `503`: switch to the maintenance state and start retrying. */
-    data class ReportMaintenance(val result: ApiResult.Maintenance) : MaintenanceIntent
+    /**
+     * Another API call got `503`: switch to [serverState] ([ServerState.Maintenance] or [ServerState.Unavailable])
+     * and start retrying.
+     */
+    data class ReportMaintenance(val serverState: ServerState) : MaintenanceIntent
 }
 
 /** One-off events of [MaintenanceViewModel]. */

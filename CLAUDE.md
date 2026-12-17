@@ -38,6 +38,13 @@
   - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
   - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.feature` for `feature`) – no build configuration copied into module build files. The Android namespace comes from the module path.
 - `androidApp` – thin Android entry point (`NodesteadApplication` starts Koin, `MainActivity` → `App()`).
+- **Layers** in every feature module: **ViewModel → UseCase → Repository**. A ViewModel never sees a repository, an API client or a DTO – **always** through a use case, even when the use case only forwards the call.
+  - `domain`: domain models, repository **interfaces**, use cases – no Ktor, no DTOs, no platform code
+  - `data`: repository implementations, DTOs / API models, mappers `dto → domain`
+  - `ui`: ViewModel (MVI) + composables
+  - **use case**: one per action, even if it only forwards the call; a `fun interface` with `operator fun invoke(...)` (so ViewModel tests can fake it) implemented by a `…UseCaseImpl` class that depends only on repository interfaces (or other use cases)
+  - **ViewModel** depends only on use cases – never on a repository, `NodesteadApi`, `core:network` types or a DTO
+  - repositories and use cases are provided through Koin (each module's own Koin module)
 - **MVI:** every screen has, in `feature:<name>/ui`:
   - one immutable `UiState` (`data class`) exposed as `StateFlow<UiState>`
   - a sealed `Intent` for user actions, handled by a single `fun onIntent(intent: Intent)` – no other public methods for actions
