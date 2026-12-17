@@ -11,6 +11,6 @@ class NodesteadApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        initKoin(server)
+        initKoin(server, context = this)
     }
 }

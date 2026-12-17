@@ -11,6 +11,7 @@ class ServerStatusRepositoryImpl(private val api: NodesteadApi) : ServerStatusRe
         is ApiResult.Success -> Result.success(ServerState.Normal)
         is ApiResult.Maintenance -> Result.success(result.toServerState())
         is ApiResult.Failure -> Result.failure(result.cause)
+        ApiResult.Unauthorized -> Result.failure(IllegalStateException("Unexpected 401 from the public status"))
     }
 }
 

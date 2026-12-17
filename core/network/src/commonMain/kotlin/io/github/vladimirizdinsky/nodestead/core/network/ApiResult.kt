@@ -12,6 +12,12 @@ sealed interface ApiResult<out T> {
     data class Maintenance(val maintenance: io.github.vladimirizdinsky.nodestead.core.network.Maintenance?) :
         ApiResult<Nothing>
 
+    /**
+     * The server answered `401` (the device token is missing, unknown or revoked), or an authenticated call was made
+     * without a session.
+     */
+    data object Unauthorized : ApiResult<Nothing>
+
     /** Network error or any other unexpected response. */
     data class Failure(val cause: Throwable) : ApiResult<Nothing>
 }

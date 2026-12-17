@@ -1,6 +1,8 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.data
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
+import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -13,13 +15,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+/** Storage without a session – the status call is public. */
+private object NoSecureStorage : SecureStorage {
+    override fun read(key: String): String? = null
+
+    override fun write(key: String, value: String) = Unit
+
+    override fun delete(key: String) = Unit
+}
+
 class ServerStatusRepositoryImplTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
     private fun repository(status: HttpStatusCode, body: String): ServerStatusRepositoryImpl {
         val engine = MockEngine { respond(body, status, jsonHeaders) }
         return ServerStatusRepositoryImpl(
-            NodesteadApi(HttpClient(engine), baseUrl = "http://server.test", appVersion = "0.1.0"),
+            NodesteadApi(
+                HttpClient(engine),
+                baseUrl = "http://server.test",
+                appVersion = "0.1.0",
+                sessionStore = SessionStore(NoSecureStorage),
+            ),
         )
     }
 
@@ -58,6 +74,13 @@ class ServerStatusRepositoryImplTest {
     @Test
     fun otherErrorGivesFailure() = runTest {
         val result = repository(HttpStatusCode.InternalServerError, "").getServerState()
+
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun unauthorizedGivesFailure() = runTest {
+        val result = repository(HttpStatusCode.Unauthorized, "").getServerState()
 
         assertTrue(result.isFailure)
     }

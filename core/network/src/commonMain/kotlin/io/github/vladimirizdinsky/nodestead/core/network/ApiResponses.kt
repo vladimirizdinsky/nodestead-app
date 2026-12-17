@@ -20,6 +20,7 @@ class UnexpectedStatusException(val status: HttpStatusCode) : Exception("Unexpec
  * calls report maintenance the same way:
  * - `2xx` → [ApiResult.Success] with the decoded body
  * - `503` → [ApiResult.Maintenance], with `null` when the body is not a valid `MaintenanceStatus`
+ * - `401` → [ApiResult.Unauthorized]
  * - other status codes and exceptions → [ApiResult.Failure]
  */
 @Suppress("TooGenericExceptionCaught") // any network or decoding error becomes a Failure
@@ -28,6 +29,7 @@ internal suspend inline fun <reified T> apiCall(request: () -> HttpResponse): Ap
         val response = request()
         when {
             response.status == HttpStatusCode.ServiceUnavailable -> ApiResult.Maintenance(response.maintenanceOrNull())
+            response.status == HttpStatusCode.Unauthorized -> ApiResult.Unauthorized
             response.status.isSuccess() -> ApiResult.Success(response.body<T>())
             else -> ApiResult.Failure(UnexpectedStatusException(response.status))
         }

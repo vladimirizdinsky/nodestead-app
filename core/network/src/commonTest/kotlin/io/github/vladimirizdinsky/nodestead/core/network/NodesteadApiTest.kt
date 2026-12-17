@@ -1,5 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.core.network
 
+import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -20,7 +21,12 @@ class NodesteadApiTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
     private fun api(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        NodesteadApi(HttpClient(MockEngine(handler)), baseUrl = "http://server.test/", appVersion = "0.1.1")
+        NodesteadApi(
+            HttpClient(MockEngine(handler)),
+            baseUrl = "http://server.test/",
+            appVersion = "0.1.1",
+            sessionStore = SessionStore(InMemorySecureStorage()),
+        )
 
     private fun respondingWith(status: HttpStatusCode, body: String) =
         api { respond(body, status, jsonHeaders) }
@@ -109,6 +115,13 @@ class NodesteadApiTest {
         val result = respondingWith(HttpStatusCode.ServiceUnavailable, """{"error":"overloaded"}""").getStatus()
 
         assertNull(assertIs<ApiResult.Maintenance>(result).maintenance)
+    }
+
+    @Test
+    fun unauthorizedStatusIsUnauthorized() = runTest {
+        val result = respondingWith(HttpStatusCode.Unauthorized, "").getStatus()
+
+        assertEquals(ApiResult.Unauthorized, result)
     }
 
     @Test
