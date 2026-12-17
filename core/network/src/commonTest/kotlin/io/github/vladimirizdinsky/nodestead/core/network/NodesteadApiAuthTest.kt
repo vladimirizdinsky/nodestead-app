@@ -39,7 +39,6 @@ class NodesteadApiAuthTest {
             },
         ),
         sessionStore = store,
-        baseUrl = "http://default.test",
         appVersion = "0.1.1",
     )
 
@@ -102,10 +101,11 @@ class NodesteadApiAuthTest {
     }
 
     @Test
-    fun statusWithoutSessionUsesDefaultServer() = runTest {
-        api(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.ServiceUnavailable) }.getStatus()
+    fun statusWithoutSessionSendsNothing() = runTest {
+        val result = api(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.OK) }.getStatus()
 
-        assertEquals("http://default.test/api/status", requests.single().url.toString())
+        assertIs<NoServerException>(assertIs<ApiResult.Failure>(result).cause)
+        assertTrue(requests.isEmpty())
     }
 
     @Test

@@ -26,7 +26,6 @@ class AppModulesVerifyTest {
     @OptIn(KoinExperimentalAPI::class)
     @Test
     fun appModulesVerify() {
-        val server = ServerConfig(baseUrl = "https://example.com", appVersion = "0.1.0")
-        module { includes(appModules(server)) }.verify(extraTypes = extraTypes)
+        module { includes(appModules(appVersion = "0.1.0")) }.verify(extraTypes = extraTypes)
     }
 }

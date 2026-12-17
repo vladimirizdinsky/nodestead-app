@@ -49,7 +49,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
             buildFeatures {
                 compose = true
-                // BuildConfig.DEBUG selects the debug-only development server URL
+                // BuildConfig.VERSION_NAME is the app version sent to the server
                 buildConfig = true
             }
         }

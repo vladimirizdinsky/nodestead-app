@@ -10,7 +10,7 @@ data class MaintenanceUiState(val serverState: ServerState = ServerState.Loading
         get() = serverState.isDown
 }
 
-/** Actions sent to [MaintenanceViewModel.onIntent]. */
+/** User intents sent to [MaintenanceViewModel.onIntent]. */
 sealed interface MaintenanceIntent {
     /** Check the server status now (sent on `ON_RESUME`, which also covers app start). */
     data object Check : MaintenanceIntent

@@ -2,7 +2,9 @@ package io.github.vladimirizdinsky.nodestead.feature.maintenance.data
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
+import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
+import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -17,14 +19,14 @@ import kotlin.test.assertTrue
 
 class ServerStatusRepositoryImplTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
+    private val session = Session("http://server.test", "device-token", SessionUser("u1", "Living room tablet", "user"))
 
     private fun repository(status: HttpStatusCode, body: String): ServerStatusRepositoryImpl {
         val engine = MockEngine { respond(body, status, jsonHeaders) }
         return ServerStatusRepositoryImpl(
             NodesteadApi(
                 HttpClient(engine),
-                sessionStore = SessionStore(NoSecureStorage),
-                baseUrl = "http://server.test",
+                sessionStore = SessionStore(MemoryStorage()).also { it.save(session) },
                 appVersion = "0.1.0",
             ),
         )
@@ -70,11 +72,17 @@ class ServerStatusRepositoryImplTest {
     }
 }
 
-/** Storage without a session. */
-private object NoSecureStorage : SecureStorage {
-    override fun read(): String? = null
+/** In-memory storage. */
+private class MemoryStorage : SecureStorage {
+    private var value: String? = null
 
-    override fun write(value: String) = Unit
+    override fun read(): String? = value
 
-    override fun delete() = Unit
+    override fun write(value: String) {
+        this.value = value
+    }
+
+    override fun delete() {
+        value = null
+    }
 }

@@ -12,6 +12,8 @@ import javax.crypto.spec.GCMParameterSpec
 
 private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 private const val KEY_ALIAS = "nodestead_session"
+
+// excluded from backups and device transfer by androidApp/src/main/res/xml/{backup_rules,data_extraction_rules}.xml
 private const val PREFERENCES_NAME = "nodestead_session"
 private const val PREFERENCE_KEY = "session"
 private const val TRANSFORMATION = "AES/GCM/NoPadding"

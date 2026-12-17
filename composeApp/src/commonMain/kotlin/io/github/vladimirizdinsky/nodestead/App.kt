@@ -11,35 +11,46 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceIntent
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceScreen
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingScreen
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingViewModel
+import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Root of the app (theme and top-level switch). With a [server] the app checks its status on start and resume and
- * shows the maintenance screen while it is in maintenance or unavailable; without one (no server address yet) only
- * the content is shown. Objects come from Koin, started by the entry point with [initKoin] for the same [server].
+ * Root of the app (theme and top-level switch). Without a session the app shows onboarding (invitation link + name);
+ * with a session it checks the status of the session's server on start and resume and shows the maintenance screen
+ * while it is in maintenance or unavailable. Objects come from Koin, started by the entry point with [initKoin].
  */
 @Composable
-@Preview
-fun App(server: ServerConfig? = null) {
+fun App() {
     NodesteadTheme {
         Scaffold { innerPadding ->
             val modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-            if (server == null) {
-                Content(modifier)
+            val session by koinInject<SessionStore>().session.collectAsState()
+            if (session == null) {
+                Onboarding(modifier)
             } else {
                 ServerAwareContent(modifier)
             }
         }
     }
+}
+
+@Composable
+private fun Onboarding(modifier: Modifier) {
+    val viewModel = koinViewModel<OnboardingViewModel>()
+    val state by viewModel.state.collectAsState()
+    // after joining, the saved session switches App() to the content, so OnboardingEffect.Joined needs no handling
+    OnboardingScreen(state, viewModel::onIntent, modifier)
 }
 
 @Composable

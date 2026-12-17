@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cleartext HTTP is allowed because a home server is often reached by its local address without TLS.
+    The network security config cannot match IP ranges, so the invitation link parser (feature:onboarding)
+    accepts plain http only for private / local addresses; everything else must use https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

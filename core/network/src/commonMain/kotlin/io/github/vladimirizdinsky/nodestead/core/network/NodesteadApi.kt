@@ -7,7 +7,12 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
 
 /** Name of the header that carries the app version (`AppVersion` parameter in `openapi.yaml`). */
@@ -16,30 +21,44 @@ const val APP_VERSION_HEADER = "X-App-Version"
 /**
  * Client of the Nodestead server API.
  *
- * Public calls go to the server of the current session, or to [baseUrl] when there is no session yet.
- * Authenticated calls go only to the session's server and send its token as `Authorization: Bearer <token>`;
- * a `401` answer clears the session (e.g. the device was revoked).
+ * The server address comes from the current session; there is no fixed server. Before a session exists, only
+ * [redeemInvitation] can be called (with the server address from the invitation link).
+ * Authenticated calls send the session's token as `Authorization: Bearer <token>`; a `401` answer clears the session
+ * (e.g. the device was revoked).
  *
  * @param httpClient client with the platform engine (OkHttp on Android, Darwin on iOS) or a mock engine in tests
  * @param sessionStore the current session (server address + device token)
- * @param baseUrl server address used without a session, e.g. `https://example.com`
  * @param appVersion version of this app, sent as [APP_VERSION_HEADER]
  */
 class NodesteadApi(
     httpClient: HttpClient,
     private val sessionStore: SessionStore,
-    baseUrl: String,
     private val appVersion: String,
 ) {
     private val client = httpClient.config {
         install(ContentNegotiation) { json(apiJson) }
     }
-    private val defaultBaseUrl = baseUrl
 
-    /** `GET /api/status` – server status and version compatibility (public). */
+    /**
+     * `GET /api/status` – server status and version compatibility (public), from the session's server. Without a
+     * session it is a [ApiResult.Failure] with [NoServerException] and nothing is sent.
+     */
     suspend fun getStatus(): ApiResult<Status> {
-        val serverUrl = sessionStore.session.value?.serverUrl ?: defaultBaseUrl
+        val serverUrl = sessionStore.session.value?.serverUrl ?: return ApiResult.Failure(NoServerException())
         return apiCall { client.get(url(serverUrl, "/api/status")) { header(APP_VERSION_HEADER, appVersion) } }
+    }
+
+    /**
+     * `POST /api/invitations/{code}/redeem` (public) on [serverUrl] – redeems the invitation [code] for [name] and
+     * returns the new device token. Error answers (`400`, `404`, `410`, `429`) are [ApiResult.Failure] with an
+     * [UnexpectedStatusException]. The caller saves the session.
+     */
+    suspend fun redeemInvitation(serverUrl: String, code: String, name: String): ApiResult<Redemption> = apiCall {
+        client.post(url(serverUrl, "/api/invitations/${code.encodeURLPathPart()}/redeem")) {
+            header(APP_VERSION_HEADER, appVersion)
+            contentType(ContentType.Application.Json)
+            setBody(RedeemRequest(name))
+        }
     }
 
     /** `GET /api/me` – the user of the session's device token. */
@@ -65,3 +84,6 @@ class NodesteadApi(
 
     private fun url(serverUrl: String, path: String) = serverUrl.trimEnd('/') + path
 }
+
+/** A public call was made without a session, so the app does not know any server yet. */
+class NoServerException : IllegalStateException("No server: the app is not set up")

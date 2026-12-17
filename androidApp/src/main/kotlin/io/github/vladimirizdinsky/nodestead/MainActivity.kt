@@ -9,7 +9,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val server = (application as NodesteadApplication).server
-        setContent { App(server) }
+        setContent { App() }
     }
 }

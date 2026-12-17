@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12+ (API 31+): the encrypted session (nodestead_session) never leaves the device – neither in a
+    cloud backup nor in a device-to-device transfer. It cannot be decrypted without the Keystore key anyway.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="nodestead_session.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="nodestead_session.xml" />
+    </device-transfer>
+</data-extraction-rules>
