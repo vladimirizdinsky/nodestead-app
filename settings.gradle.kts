@@ -22,4 +22,5 @@ dependencyResolutionManagement {
 include(":composeApp")
 include(":androidApp")
 include(":core:network")
+include(":core:session")
 include(":feature:maintenance")
