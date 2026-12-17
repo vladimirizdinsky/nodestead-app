@@ -11,22 +11,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceIntent
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceScreen
-import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
-import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingScreen
-import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingViewModel
-import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
 import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Root of the app (theme and top-level switch). Without a session the app shows onboarding (invitation link + name);
- * with a session it checks the status of the session's server on start and resume and shows the maintenance screen
- * while it is in maintenance or unavailable. Objects come from Koin, started by the entry point with [initKoin].
+ * Root of the app: the theme and a switch between the feature routes chosen by [AppViewModel] – onboarding without
+ * a session, otherwise the content behind the maintenance check. Each route wires its own feature; objects come from
+ * Koin, started by the entry point with [initKoin].
  */
 @Composable
 fun App() {
@@ -35,35 +28,12 @@ fun App() {
             val modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-            val session by koinInject<SessionStore>().session.collectAsState()
-            if (session == null) {
-                Onboarding(modifier)
-            } else {
-                ServerAwareContent(modifier)
+            val state by koinViewModel<AppViewModel>().state.collectAsState()
+            when (state.screen) {
+                AppScreen.NeedsOnboarding -> OnboardingRoute(modifier)
+                AppScreen.Ready -> MaintenanceRoute(modifier) { Content(it) }
             }
         }
-    }
-}
-
-@Composable
-private fun Onboarding(modifier: Modifier) {
-    val viewModel = koinViewModel<OnboardingViewModel>()
-    val state by viewModel.state.collectAsState()
-    // after joining, the saved session switches App() to the content, so OnboardingEffect.Joined needs no handling
-    OnboardingScreen(state, viewModel::onIntent, modifier)
-}
-
-@Composable
-private fun ServerAwareContent(modifier: Modifier) {
-    val viewModel = koinViewModel<MaintenanceViewModel>()
-    // ON_RESUME is also delivered right after start, so this covers both app start and resume
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(MaintenanceIntent.Check) }
-
-    val state by viewModel.state.collectAsState()
-    if (state.isDown) {
-        MaintenanceScreen(state, modifier)
-    } else {
-        Content(modifier)
     }
 }
 
