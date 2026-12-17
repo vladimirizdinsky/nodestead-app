@@ -34,6 +34,7 @@ internal actual val secureStorageModule: Module = module {
 internal class KeystoreSecureStorage(context: Context) : SecureStorage {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
+    @Suppress("TooGenericExceptionCaught") // see the RuntimeException catch below
     override fun read(key: String): String? {
         val stored = preferences.getString(key, null) ?: return null
         return try {
@@ -47,8 +48,8 @@ internal class KeystoreSecureStorage(context: Context) : SecureStorage {
             cipher.doFinal(bytes, IV_LENGTH_BYTES, bytes.size - IV_LENGTH_BYTES).decodeToString()
         } catch (_: GeneralSecurityException) {
             null
-        } catch (_: IllegalArgumentException) {
-            null // not valid Base64
+        } catch (_: RuntimeException) {
+            null // invalid Base64 or a broken Keystore (e.g. ProviderException) – never crash at startup
         }
     }
 
@@ -63,6 +64,7 @@ internal class KeystoreSecureStorage(context: Context) : SecureStorage {
         preferences.edit().remove(key).commit()
     }
 
+    @Synchronized // a first read and write must not both generate a key
     private fun secretKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

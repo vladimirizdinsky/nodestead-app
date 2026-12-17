@@ -8,7 +8,7 @@ interface SecureStorage {
     /** The value stored under [key], `null` when there is none or it cannot be read. */
     fun read(key: String): String?
 
-    /** Stores [value] under [key], replacing a previous value. */
+    /** Stores [value] under [key], replacing a previous value; throws when the platform storage fails. */
     fun write(key: String, value: String)
 
     /** Removes the value stored under [key]; does nothing when there is none. */

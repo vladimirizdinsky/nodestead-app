@@ -27,6 +27,8 @@ import platform.Foundation.create
 import platform.Security.SecItemAdd
 import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
+import platform.Security.SecItemUpdate
+import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -61,8 +63,8 @@ internal class KeychainSecureStorage : SecureStorage {
         data.bytes?.readBytes(data.length.toInt())?.decodeToString() ?: ""
     }
 
+    /** Updates the item or adds it when there is none; throws when the Keychain refuses it. */
     override fun write(key: String, value: String) {
-        delete(key)
         val bytes = value.encodeToByteArray()
         val data = if (bytes.isEmpty()) {
             NSData()
@@ -71,8 +73,14 @@ internal class KeychainSecureStorage : SecureStorage {
         }
         val cfData = CFBridgingRetain(data)
         try {
-            val accessible = kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            withQuery(key, kSecValueData to cfData, accessible) { SecItemAdd(it, null) }
+            var status = withQuery(key) { query ->
+                withDictionary(listOf(kSecValueData to cfData)) { attributes -> SecItemUpdate(query, attributes) }
+            }
+            if (status == errSecItemNotFound) {
+                val accessible = kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+                status = withQuery(key, kSecValueData to cfData, accessible) { SecItemAdd(it, null) }
+            }
+            check(status == errSecSuccess) { "Keychain write failed with status $status" }
         } finally {
             CFRelease(cfData)
         }
@@ -90,22 +98,35 @@ internal class KeychainSecureStorage : SecureStorage {
     ): T {
         val service = CFBridgingRetain(KEYCHAIN_SERVICE)
         val account = CFBridgingRetain(key)
-        val query = CFDictionaryCreateMutable(
+        try {
+            val attributes = listOf(
+                kSecClass to kSecClassGenericPassword,
+                kSecAttrService to service,
+                kSecAttrAccount to account,
+            )
+            return withDictionary(attributes + extra, block)
+        } finally {
+            CFRelease(account)
+            CFRelease(service)
+        }
+    }
+
+    /** Runs [block] with a CF dictionary of [entries] (retained by the dictionary); releases it afterwards. */
+    private fun <T> withDictionary(
+        entries: List<Pair<CFTypeRef?, CFTypeRef?>>,
+        block: (CFMutableDictionaryRef?) -> T,
+    ): T {
+        val dictionary = CFDictionaryCreateMutable(
             null,
             0,
             kCFTypeDictionaryKeyCallBacks.ptr,
             kCFTypeDictionaryValueCallBacks.ptr,
-        )
+        ) ?: error("CFDictionaryCreateMutable failed")
         try {
-            CFDictionaryAddValue(query, kSecClass, kSecClassGenericPassword)
-            CFDictionaryAddValue(query, kSecAttrService, service)
-            CFDictionaryAddValue(query, kSecAttrAccount, account)
-            extra.forEach { (name, value) -> CFDictionaryAddValue(query, name, value) }
-            return block(query)
+            entries.forEach { (name, value) -> CFDictionaryAddValue(dictionary, name, value) }
+            return block(dictionary)
         } finally {
-            CFRelease(query)
-            CFRelease(account)
-            CFRelease(service)
+            CFRelease(dictionary)
         }
     }
 }
