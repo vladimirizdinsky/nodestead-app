@@ -27,6 +27,26 @@ Requirements: JDK 17+, Android SDK (API 37).
 ./gradlew detekt lint                        # static analysis
 ```
 
+## Server address
+
+The app has no fixed server address. On first start it shows onboarding: the user pastes the invitation link
+(`http(s)://<host>[:port]/invite/<code>`) and enters a name, and the app saves the session (server address +
+device token). Plain `http` is accepted only for private / local addresses (`10/8`, `172.16/12`, `192.168/16`,
+`127/8`, `localhost`, `fd00::/8`); every other server must use `https`.
+
+- **Android** allows cleartext traffic in `network_security_config.xml`; the link parser enforces the rule above.
+  The encrypted session (`nodestead_session` shared preferences) is excluded from Auto Backup and device-to-device
+  transfer (`data_extraction_rules.xml`, `backup_rules.xml`, referenced from `AndroidManifest.xml`).
+- **iOS:** the `iosApp` Xcode project does not exist yet. When it is created, its `Info.plist` must allow plain
+  http to local addresses:
+  ```xml
+  <key>NSAppTransportSecurity</key>
+  <dict>
+      <key>NSAllowsLocalNetworking</key>
+      <true/>
+  </dict>
+  ```
+
 ## How this project is developed
 
 Development is issue-driven and done together with Claude (AI):

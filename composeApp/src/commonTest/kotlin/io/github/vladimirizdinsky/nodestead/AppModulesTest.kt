@@ -6,21 +6,22 @@ import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusRepository
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationRepository
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingViewModel
 import io.ktor.client.HttpClient
 import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class AppModulesTest {
-    private val server = ServerConfig(baseUrl = "https://example.com", appVersion = "0.1.0")
-
-    private fun withKoin(server: ServerConfig?, block: KoinApplication.() -> Unit) {
+    private fun withKoin(block: KoinApplication.() -> Unit) {
         // The platform storage needs a device (Android Context / iOS Keychain), so tests replace it.
-        val app = koinApplication { modules(appModules(server) + module { single<SecureStorage> { NoSecureStorage } }) }
+        val testStorage = module { single<SecureStorage> { NoSecureStorage } }
+        val app = koinApplication { modules(appModules("0.1.0") + testStorage) }
         try {
             app.block()
         } finally {
@@ -29,29 +30,26 @@ class AppModulesTest {
     }
 
     @Test
-    fun allModulesResolve() = withKoin(server) {
+    fun allModulesResolve() = withKoin {
         assertNotNull(koin.get<HttpClient>())
         assertNotNull(koin.get<SessionStore>())
         assertNotNull(koin.get<NodesteadApi>())
         assertNotNull(koin.get<ServerStatusRepository>())
         assertNotNull(koin.get<CheckServerStatusUseCase>())
         assertNotNull(koin.get<MaintenanceViewModel>())
+        assertNotNull(koin.get<InvitationRepository>())
+        assertNotNull(koin.get<JoinServerUseCase>())
+        assertNotNull(koin.get<OnboardingViewModel>())
     }
 
     @Test
-    fun httpClientIsShared() = withKoin(server) {
+    fun httpClientIsShared() = withKoin {
         assertSame(koin.get<HttpClient>(), koin.get<HttpClient>())
     }
 
     @Test
-    fun sessionStoreIsShared() = withKoin(server) {
+    fun sessionStoreIsShared() = withKoin {
         assertSame(koin.get<SessionStore>(), koin.get<SessionStore>())
-    }
-
-    @Test
-    fun noServerGivesOnlySessionStore() = withKoin(null) {
-        assertNotNull(koin.get<SessionStore>())
-        assertNull(koin.getOrNull<NodesteadApi>())
     }
 }
 

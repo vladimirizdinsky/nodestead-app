@@ -7,9 +7,9 @@ import org.koin.dsl.onClose
 
 /**
  * Koin module of `core:network`: one shared [HttpClient] (closed when Koin stops) and the [NodesteadApi] using the
- * session's server (or [baseUrl] without a session), sending [appVersion]. Needs `sessionModule` of `core:session`.
+ * session's server, sending [appVersion]. Needs `sessionModule` of `core:session`.
  */
-fun networkModule(baseUrl: String, appVersion: String): Module = module {
+fun networkModule(appVersion: String): Module = module {
     single { HttpClient() } onClose { it?.close() }
-    single { NodesteadApi(get(), get(), baseUrl, appVersion) }
+    single { NodesteadApi(get(), get(), appVersion) }
 }

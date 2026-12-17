@@ -27,6 +27,7 @@ import platform.Foundation.dataUsingEncoding
 import platform.Security.SecItemAdd
 import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
+import platform.Security.SecItemUpdate
 import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
@@ -62,14 +63,23 @@ internal class KeychainSecureStorage : SecureStorage {
         }
     }
 
+    /**
+     * Updates the stored item in place and adds it only when there is none (`errSecItemNotFound`), so a failing
+     * write keeps the current session.
+     */
     override fun write(value: String) {
-        delete()
         val data = CFBridgingRetain(NSString.create(string = value).dataUsingEncoding(NSUTF8StringEncoding))
         try {
-            val status = withQuery(
-                kSecValueData to data,
-                kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-            ) { SecItemAdd(it, null) }
+            val status = updateOrAdd(
+                notFound = errSecItemNotFound,
+                update = { withQuery { query -> withAttributes(kSecValueData to data) { SecItemUpdate(query, it) } } },
+                add = {
+                    withQuery(
+                        kSecValueData to data,
+                        kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+                    ) { SecItemAdd(it, null) }
+                },
+            )
             check(status == errSecSuccess) { "Keychain write failed: $status" }
         } finally {
             CFRelease(data)
@@ -88,22 +98,36 @@ internal class KeychainSecureStorage : SecureStorage {
     ): T {
         val service = CFBridgingRetain(SERVICE)
         val account = CFBridgingRetain(ACCOUNT)
-        val query = CFDictionaryCreateMutable(
+        try {
+            return withAttributes(
+                kSecClass to kSecClassGenericPassword,
+                kSecAttrService to service,
+                kSecAttrAccount to account,
+                *attributes,
+                block = block,
+            )
+        } finally {
+            CFRelease(service)
+            CFRelease(account)
+        }
+    }
+
+    /** Runs [block] with a new dictionary of [attributes]; releases it afterwards. */
+    private inline fun <T> withAttributes(
+        vararg attributes: Pair<CFTypeRef?, CFTypeRef?>,
+        block: (CFMutableDictionaryRef?) -> T,
+    ): T {
+        val dictionary = CFDictionaryCreateMutable(
             null,
             0,
             kCFTypeDictionaryKeyCallBacks.ptr,
             kCFTypeDictionaryValueCallBacks.ptr,
         )
         try {
-            CFDictionaryAddValue(query, kSecClass, kSecClassGenericPassword)
-            CFDictionaryAddValue(query, kSecAttrService, service)
-            CFDictionaryAddValue(query, kSecAttrAccount, account)
-            attributes.forEach { (key, value) -> CFDictionaryAddValue(query, key, value) }
-            return block(query)
+            attributes.forEach { (key, value) -> CFDictionaryAddValue(dictionary, key, value) }
+            return block(dictionary)
         } finally {
-            CFRelease(query)
-            CFRelease(service)
-            CFRelease(account)
+            CFRelease(dictionary)
         }
     }
 }

@@ -1,6 +1,8 @@
 package io.github.vladimirizdinsky.nodestead.core.network
 
+import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
+import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -20,11 +22,16 @@ import kotlin.test.assertNull
 class NodesteadApiTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
+    private val session = Session(
+        serverUrl = "http://server.test/",
+        token = "device-token",
+        user = SessionUser(id = "u1", name = "Living room tablet", role = "user"),
+    )
+
     private fun api(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         NodesteadApi(
             HttpClient(MockEngine(handler)),
-            sessionStore = SessionStore(InMemorySecureStorage()),
-            baseUrl = "http://server.test/",
+            sessionStore = SessionStore(InMemorySecureStorage()).also { it.save(session) },
             appVersion = "0.1.1",
         )
 

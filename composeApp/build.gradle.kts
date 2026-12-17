@@ -12,6 +12,7 @@ kotlin {
             implementation(projects.core.network)
             implementation(projects.core.session)
             implementation(projects.feature.maintenance)
+            implementation(projects.feature.onboarding)
             implementation(libs.lifecycle.runtime.compose)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(project.dependencies.platform(libs.koin.bom))
