@@ -1,3 +1,7 @@
 <resources>
     <string name="app_title">Nodestead</string>
+    <string name="replace_session_title">Pripojiť sa k inému serveru?</string>
+    <string name="replace_session_text">Aplikácia je už pripojená k serveru. Aby mohla použiť pozvánku, najprv sa od neho odpojí.</string>
+    <string name="replace_session_confirm">Použiť pozvánku</string>
+    <string name="replace_session_cancel">Ponechať</string>
 </resources>

@@ -3,10 +3,13 @@ package io.github.vladimirizdinsky.nodestead.feature.onboarding.ui
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -24,6 +27,9 @@ class OnboardingViewModelTest {
     private val link = "https://home.example.org/invite/abc"
     private val calls = mutableListOf<Pair<String, String>>()
 
+    /** Invitations opened from outside (deep links), as [ObserveOpenedInvitationsUseCase] would deliver them. */
+    private val opened = Channel<String>(Channel.UNLIMITED)
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -39,6 +45,7 @@ class OnboardingViewModelTest {
             calls += link to name
             result()
         },
+        ObserveOpenedInvitationsUseCase { opened.receiveAsFlow() },
     )
 
     private fun OnboardingViewModel.fillIn(name: String = "Alex") {
@@ -112,5 +119,38 @@ class OnboardingViewModelTest {
 
             assertEquals(it, viewModel.state.value.error)
         }
+    }
+
+    @Test
+    fun openedInvitationFillsInTheLink() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.NameChanged("Alex"))
+
+        opened.trySend(link)
+
+        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
+    }
+
+    @Test
+    fun invitationOpenedBeforeTheScreenIsFilledIn() {
+        opened.trySend(link)
+
+        val viewModel = viewModel { JoinResult.Joined }
+
+        assertEquals(link, viewModel.state.value.link)
+    }
+
+    @Test
+    fun openedInvitationReplacesTheLinkAndClearsTheError() {
+        val viewModel = viewModel { JoinResult.InvitationExpired }
+        viewModel.fillIn()
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        opened.trySend("https://other.example.org/invite/xyz")
+
+        assertEquals(
+            OnboardingUiState(link = "https://other.example.org/invite/xyz", name = "Alex"),
+            viewModel.state.value,
+        )
     }
 }

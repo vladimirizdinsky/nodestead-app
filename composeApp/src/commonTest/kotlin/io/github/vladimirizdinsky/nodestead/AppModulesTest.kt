@@ -1,6 +1,7 @@
 package io.github.vladimirizdinsky.nodestead
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.session.ClearSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -9,6 +10,10 @@ import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerSta
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationRepository
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.OpenInvitationUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ParseInviteDeepLinkUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.PendingInvitationRepository
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingViewModel
 import io.ktor.client.HttpClient
 import org.koin.core.KoinApplication
@@ -35,6 +40,7 @@ class AppModulesTest {
         assertNotNull(koin.get<HttpClient>())
         assertNotNull(koin.get<SessionStore>())
         assertNotNull(koin.get<ObserveSessionUseCase>())
+        assertNotNull(koin.get<ClearSessionUseCase>())
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<NodesteadApi>())
         assertNotNull(koin.get<ServerStatusRepository>())
@@ -42,12 +48,20 @@ class AppModulesTest {
         assertNotNull(koin.get<MaintenanceViewModel>())
         assertNotNull(koin.get<InvitationRepository>())
         assertNotNull(koin.get<JoinServerUseCase>())
+        assertNotNull(koin.get<ParseInviteDeepLinkUseCase>())
+        assertNotNull(koin.get<OpenInvitationUseCase>())
+        assertNotNull(koin.get<ObserveOpenedInvitationsUseCase>())
         assertNotNull(koin.get<OnboardingViewModel>())
     }
 
     @Test
     fun httpClientIsShared() = withKoin {
         assertSame(koin.get<HttpClient>(), koin.get<HttpClient>())
+    }
+
+    @Test
+    fun pendingInvitationsAreShared() = withKoin {
+        assertSame(koin.get<PendingInvitationRepository>(), koin.get<PendingInvitationRepository>())
     }
 
     @Test
