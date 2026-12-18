@@ -81,6 +81,7 @@
 - All colors come from `ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme`. **No hardcoded colors** anywhere else.
 - Typography and shapes are defined in `ui/theme/Theme.kt`.
 - **No user-visible strings in code** – only Compose resources, always in `values` (en) and `values-sk` (sk): `src/commonMain/composeResources/values{,-sk}/strings.xml` of the module, used with `stringResource(Res.string.…)`; formatted texts use arguments (`%1$s`), plurals where needed. Mapping of errors / states to texts stays in the `ui` layer; `domain` and `data` contain no user-visible texts. Previews may keep sample *data* (fictional names). `StringResourcesTest` in `build-logic` checks that both files have the same keys.
+- User-visible texts never mention invitations: an admin *adds a user*, the new user *connects with a link / QR code*. Invitations are only a technical detail (API, code names, the `/invite/` URL path). `StringResourcesTest` checks that no text in `values` / `values-sk` contains "invit" or "pozv".
 
 ## Testing
 - Every change comes with tests where it makes sense (`commonTest` of the module for shared logic).
