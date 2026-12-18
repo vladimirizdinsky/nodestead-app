@@ -41,8 +41,17 @@ internal fun Project.configureKmpTargets() {
     }
 }
 
-/** Compose Multiplatform compiler and runtime plugins. */
+/**
+ * Compose Multiplatform compiler and runtime plugins, plus `lifecycle-runtime-compose` in `commonMain` so routes and
+ * the app shell can collect state with `collectAsStateWithLifecycle()`.
+ */
 internal fun Project.applyCompose() {
     pluginManager.apply("org.jetbrains.compose")
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+
+    extensions.configure<KotlinMultiplatformExtension> {
+        sourceSets.getByName("commonMain").dependencies {
+            implementation(libs.findLibrary("lifecycle-runtime-compose").get())
+        }
+    }
 }

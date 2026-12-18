@@ -1,6 +1,7 @@
 package io.github.vladimirizdinsky.nodestead
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
@@ -33,6 +34,8 @@ class AppModulesTest {
     fun allModulesResolve() = withKoin {
         assertNotNull(koin.get<HttpClient>())
         assertNotNull(koin.get<SessionStore>())
+        assertNotNull(koin.get<ObserveSessionUseCase>())
+        assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<NodesteadApi>())
         assertNotNull(koin.get<ServerStatusRepository>())
         assertNotNull(koin.get<CheckServerStatusUseCase>())

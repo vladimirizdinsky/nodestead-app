@@ -6,15 +6,22 @@ import io.github.vladimirizdinsky.nodestead.feature.maintenance.di.maintenanceMo
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.di.onboardingModule
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
+
+/** Koin module of `composeApp`: the [AppViewModel] of the app shell. */
+val appModule: Module = module {
+    viewModel { AppViewModel(get()) }
+}
 
 /**
  * Koin modules of all app modules. The server address is not fixed: it comes from the session, which onboarding
  * creates from the invitation link. [appVersion] is sent to the server with every request.
  */
 fun appModules(appVersion: String): List<Module> =
-    listOf(sessionModule, networkModule(appVersion), maintenanceModule, onboardingModule)
+    listOf(sessionModule, networkModule(appVersion), maintenanceModule, onboardingModule, appModule)
 
 /**
  * Starts Koin once per process with [appModules]; called by the platform entry points before [App].
