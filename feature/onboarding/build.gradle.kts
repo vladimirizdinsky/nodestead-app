@@ -17,6 +17,13 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.ui.tooling.preview)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.camerax.camera2)
+            implementation(libs.camerax.view)
+            implementation(libs.camerax.mlkit.vision)
+            implementation(libs.mlkit.barcode.scanning)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
