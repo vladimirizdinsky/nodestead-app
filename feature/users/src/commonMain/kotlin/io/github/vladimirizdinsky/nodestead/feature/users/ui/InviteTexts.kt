@@ -8,6 +8,8 @@ import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_server_unavailable
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_server_unreachable
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_unexpected
+import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_expires
+import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_expires_tomorrow
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_role_admin
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_role_user
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_role_visitor
@@ -19,6 +21,7 @@ import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_validi
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** Label of a [role] option. */
@@ -46,8 +49,21 @@ internal fun inviteErrorText(result: CreateInvitationResult): StringResource? = 
     CreateInvitationResult.UnexpectedError -> Res.string.users_error_unexpected
 }
 
-/** Local time `HH:mm` of [instant] in [timeZone]; an invitation is valid for at most 12 hours. */
-internal fun expiryTime(instant: Instant, timeZone: TimeZone = TimeZone.currentSystemDefault()): String {
-    val time = instant.toLocalDateTime(timeZone)
-    return "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
+/** Text of the expiry: [text] with the local time `HH:mm` ([time]) as its argument. */
+internal data class ExpiryText(val text: StringResource, val time: String)
+
+/**
+ * Expiry of an invitation at [expiresAt] seen at [now] in [timeZone]: "Valid until HH:mm", or "Valid until tomorrow
+ * HH:mm" when it expires on a later day (an invitation is valid for at most 12 hours).
+ */
+internal fun expiryText(
+    expiresAt: Instant,
+    now: Instant = Clock.System.now(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+): ExpiryText {
+    val expiry = expiresAt.toLocalDateTime(timeZone)
+    val today = now.toLocalDateTime(timeZone).date
+    val time = "${expiry.hour.toString().padStart(2, '0')}:${expiry.minute.toString().padStart(2, '0')}"
+    val text = if (expiry.date > today) Res.string.users_invite_expires_tomorrow else Res.string.users_invite_expires
+    return ExpiryText(text, time)
 }

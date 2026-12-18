@@ -1,5 +1,5 @@
 <resources>
-    <string name="users_invite_title">Invite someone</string>
+    <string name="users_invite_title">Add user</string>
     <string name="users_invite_role_label">Role</string>
     <string name="users_role_admin">Admin</string>
     <string name="users_role_user">User</string>
@@ -10,15 +10,16 @@
     <string name="users_validity_3h">3 hours</string>
     <string name="users_validity_6h">6 hours</string>
     <string name="users_validity_12h">12 hours</string>
-    <string name="users_invite_create">Create invitation</string>
-    <string name="users_invite_qr_description">QR code of the invitation link</string>
-    <string name="users_invite_hint">Scan the QR code with the other device or send the link. It works only once.</string>
+    <string name="users_invite_create">Create QR code</string>
+    <string name="users_invite_qr_description">QR code for adding a user</string>
+    <string name="users_invite_hint">Scan the QR code with the new user's phone or send them the link. It can be used only once.</string>
     <string name="users_invite_expires">Valid until %1$s</string>
+    <string name="users_invite_expires_tomorrow">Valid until tomorrow %1$s</string>
     <string name="users_invite_copy">Copy link</string>
     <string name="users_invite_share">Share</string>
-    <string name="users_invite_new">New invitation</string>
+    <string name="users_invite_new">Add another user</string>
     <string name="users_invite_close">Close</string>
-    <string name="users_error_forbidden">Only an admin can invite others.</string>
+    <string name="users_error_forbidden">Only an admin can add users.</string>
     <string name="users_error_server_unavailable">The server is under maintenance. Try again later.</string>
     <string name="users_error_server_unreachable">The server cannot be reached. Check your connection.</string>
     <string name="users_error_unexpected">Something went wrong. Try again.</string>

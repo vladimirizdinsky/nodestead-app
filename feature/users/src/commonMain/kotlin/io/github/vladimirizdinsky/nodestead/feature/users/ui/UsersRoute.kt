@@ -7,12 +7,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Stateful entry of `feature:users` (admins only – the app shell does not show it to other roles): connects
  * [InviteViewModel] to the stateless [InviteScreen], copies / shares the link and calls [onClose] when the screen is
- * closed.
+ * closed (also by the system back).
  */
 @Composable
 fun UsersRoute(onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -30,5 +33,10 @@ fun UsersRoute(onClose: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
     }
+    // system back (Android) does the same as "Close" instead of leaving the app
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = { viewModel.onIntent(InviteIntent.Close) },
+    )
     InviteScreen(state, viewModel::onIntent, modifier)
 }

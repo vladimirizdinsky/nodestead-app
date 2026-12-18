@@ -39,7 +39,6 @@ import io.github.vladimirizdinsky.nodestead.feature.users.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_close
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_copy
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_create
-import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_expires
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_hint
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_new
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_qr_description
@@ -53,7 +52,7 @@ import kotlin.time.Instant
 private const val HALF_LUMINANCE = 0.5f
 
 /**
- * Invite screen: role and validity → "Create invitation", then the QR code, link and expiry of the invitation.
+ * Add-user screen: role and validity → "Create QR code", then the QR code, link and expiry of the invitation.
  * Renders only [state] and sends [InviteIntent]s.
  */
 @Composable
@@ -127,8 +126,9 @@ private fun ColumnScope.InviteForm(state: InviteUiState, onIntent: (InviteIntent
 @Composable
 private fun InvitationResult(invitation: CreatedInvitation, onIntent: (InviteIntent) -> Unit) {
     QrCode(invitation.link)
+    val expiry = expiryText(invitation.expiresAt)
     Text(
-        stringResource(Res.string.users_invite_expires, expiryTime(invitation.expiresAt)),
+        stringResource(expiry.text, expiry.time),
         style = MaterialTheme.typography.titleMedium,
     )
     SelectionContainer {

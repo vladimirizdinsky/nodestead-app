@@ -1,4 +1,4 @@
 <resources>
     <string name="app_title">Nodestead</string>
-    <string name="app_invite">Invite someone</string>
+    <string name="app_invite">Add user</string>
 </resources>
