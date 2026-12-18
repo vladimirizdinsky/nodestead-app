@@ -7,7 +7,6 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.network)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.lifecycle.runtime.compose)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)

@@ -1,11 +1,11 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -18,7 +18,7 @@ fun MaintenanceRoute(modifier: Modifier = Modifier, content: @Composable (Modifi
     // ON_RESUME is also delivered right after start, so this covers both app start and resume
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(MaintenanceIntent.Check) }
 
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     // MaintenanceEffect.ServerBack needs no handling: the state switches back to the content
     if (state.isDown) {
         MaintenanceScreen(state, modifier)

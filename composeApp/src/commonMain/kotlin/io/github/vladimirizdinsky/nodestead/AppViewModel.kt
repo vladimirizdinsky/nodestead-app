@@ -17,13 +17,13 @@ import kotlinx.coroutines.launch
  * there is no `Intent` / `Effect`; the state changes only through [reduce].
  */
 class AppViewModel(observeSession: ObserveSessionUseCase) : ViewModel() {
-    private val sessions = observeSession()
+    private val session = observeSession()
 
-    private val _state = MutableStateFlow(reduce(AppUiState(), sessions.value))
+    private val _state = MutableStateFlow(reduce(AppUiState(), session.value))
     val state: StateFlow<AppUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch { sessions.collect { session -> _state.update { reduce(it, session) } } }
+        viewModelScope.launch { session.collect { current -> _state.update { reduce(it, current) } } }
     }
 }
 

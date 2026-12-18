@@ -7,10 +7,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
 import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
@@ -28,7 +28,7 @@ fun App() {
             val modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-            val state by koinViewModel<AppViewModel>().state.collectAsState()
+            val state by koinViewModel<AppViewModel>().state.collectAsStateWithLifecycle()
             when (state.screen) {
                 AppScreen.NeedsOnboarding -> OnboardingRoute(modifier)
                 AppScreen.Ready -> MaintenanceRoute(modifier) { Content(it) }
