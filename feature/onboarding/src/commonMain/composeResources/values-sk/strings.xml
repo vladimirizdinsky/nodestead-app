@@ -4,6 +4,7 @@
     <string name="onboarding_link_label">Pozývací odkaz</string>
     <string name="onboarding_name_label">Vaše meno</string>
     <string name="onboarding_join">Pripojiť sa</string>
+    <string name="onboarding_cancel">Zrušiť</string>
     <string name="onboarding_error_invalid_name">Zadajte meno s dĺžkou 1–%1$d znakov.</string>
     <string name="onboarding_error_link_malformed">Toto nie je pozývací odkaz (https://&lt;server&gt;/invite/&lt;kód&gt;).</string>
     <string name="onboarding_error_link_insecure_http">Verejný server musí používať https:// – obyčajné http:// je len pre lokálne adresy.</string>

@@ -1,12 +1,21 @@
 package io.github.vladimirizdinsky.nodestead.feature.onboarding.ui
 
+import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
+import io.github.vladimirizdinsky.nodestead.core.session.Session
+import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -24,6 +33,17 @@ class OnboardingViewModelTest {
     private val link = "https://home.example.org/invite/abc"
     private val calls = mutableListOf<Pair<String, String>>()
 
+    /** Invitations opened from outside (deep links), as [ObserveOpenedInvitationsUseCase] would deliver them. */
+    private val opened = Channel<String>(Channel.UNLIMITED)
+
+    /** The current session, as [ObserveSessionUseCase] would report it; a join replaces it like the session store. */
+    private val sessions = MutableStateFlow<Session?>(null)
+    private val session = Session(
+        serverUrl = "http://server.test",
+        token = "old-token",
+        user = SessionUser(id = "u1", name = "Living room tablet", role = "user"),
+    )
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -39,6 +59,8 @@ class OnboardingViewModelTest {
             calls += link to name
             result()
         },
+        ObserveOpenedInvitationsUseCase { opened.receiveAsFlow() },
+        ObserveSessionUseCase { sessions },
     )
 
     private fun OnboardingViewModel.fillIn(name: String = "Alex") {
@@ -60,15 +82,18 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun successfulJoinEmitsJoined() = runTest {
+    fun firstJoinClearsTheFormWithoutEffect() = runTest {
         val viewModel = viewModel { JoinResult.Joined }
+        val effects = mutableListOf<OnboardingEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }
         viewModel.fillIn()
 
         viewModel.onIntent(OnboardingIntent.Join)
 
         assertEquals(listOf(link to "Alex"), calls)
-        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
-        assertEquals(OnboardingEffect.Joined, viewModel.effects.first())
+        assertEquals(OnboardingUiState(), viewModel.state.value)
+        // the saved session switches the app; a buffered Joined would end a later replacement
+        assertTrue(effects.isEmpty())
     }
 
     @Test
@@ -112,5 +137,116 @@ class OnboardingViewModelTest {
 
             assertEquals(it, viewModel.state.value.error)
         }
+    }
+
+    @Test
+    fun openedInvitationFillsInTheLink() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.NameChanged("Alex"))
+
+        opened.trySend(link)
+
+        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
+    }
+
+    @Test
+    fun invitationOpenedBeforeTheScreenIsFilledIn() {
+        opened.trySend(link)
+
+        val viewModel = viewModel { JoinResult.Joined }
+
+        assertEquals(link, viewModel.state.value.link)
+    }
+
+    @Test
+    fun openedInvitationReplacesTheLinkAndClearsTheError() {
+        val viewModel = viewModel { JoinResult.InvitationExpired }
+        viewModel.fillIn()
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        opened.trySend("https://other.example.org/invite/xyz")
+
+        assertEquals(
+            OnboardingUiState(link = "https://other.example.org/invite/xyz", name = "Alex"),
+            viewModel.state.value,
+        )
+    }
+
+    @Test
+    fun cancelIsOfferedRightAwayWithSession() {
+        sessions.value = session
+
+        assertTrue(viewModel { JoinResult.Joined }.state.value.canCancel)
+    }
+
+    @Test
+    fun cancelIsOfferedOnlyWithSession() {
+        val viewModel = viewModel { JoinResult.Joined }
+        assertFalse(viewModel.state.value.canCancel)
+
+        sessions.value = session
+
+        assertTrue(viewModel.state.value.canCancel)
+    }
+
+    @Test
+    fun cancelWithoutSessionDoesNothing() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = mutableListOf<OnboardingEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }
+        viewModel.fillIn()
+
+        viewModel.onIntent(OnboardingIntent.Cancel)
+
+        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
+        assertTrue(effects.isEmpty())
+    }
+
+    @Test
+    fun cancelKeepsTheOldSessionAndClearsTheForm() = runTest {
+        sessions.value = session
+        val viewModel = viewModel { JoinResult.Joined }
+        opened.trySend(link)
+        viewModel.onIntent(OnboardingIntent.NameChanged("Alex"))
+
+        viewModel.onIntent(OnboardingIntent.Cancel)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(session, sessions.value)
+        assertEquals(OnboardingUiState(canCancel = true), viewModel.state.value)
+        assertEquals(OnboardingEffect.Cancelled, viewModel.effects.first())
+    }
+
+    @Test
+    fun joinWithSessionReplacesIt() = runTest {
+        sessions.value = session
+        val joined = session.copy(serverUrl = "https://home.example.org", token = "new-token")
+        val viewModel = viewModel {
+            sessions.value = joined
+            JoinResult.Joined
+        }
+        opened.trySend(link)
+        viewModel.onIntent(OnboardingIntent.NameChanged("Alex"))
+
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        assertEquals(listOf(link to "Alex"), calls)
+        assertEquals(joined, sessions.value)
+        assertEquals(OnboardingUiState(canCancel = true), viewModel.state.value)
+        assertEquals(OnboardingEffect.Joined, viewModel.effects.first())
+    }
+
+    @Test
+    fun cancelIsIgnoredWhileJoining() {
+        sessions.value = session
+        val answer = CompletableDeferred<JoinResult>()
+        val viewModel = viewModel { answer.await() }
+        viewModel.fillIn()
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.onIntent(OnboardingIntent.Cancel)
+
+        assertTrue(viewModel.state.value.isJoining)
+        assertEquals(link, viewModel.state.value.link)
     }
 }
