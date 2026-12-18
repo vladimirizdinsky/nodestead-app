@@ -14,6 +14,7 @@ android {
 dependencies {
     implementation(projects.composeApp)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.android)
 }

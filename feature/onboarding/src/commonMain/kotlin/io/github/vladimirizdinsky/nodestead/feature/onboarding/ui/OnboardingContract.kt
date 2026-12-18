@@ -6,6 +6,8 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.MAX_NAME_L
 /**
  * Everything the onboarding screen renders; [error] is the result of the last failed join or scan. [isScanning] shows
  * the QR scanner; [isCameraDenied] explains that the camera is not allowed and the link has to be pasted.
+ * [canCancel] is `true` while a session exists (onboarding opened to replace it), so the user can go back to the app
+ * with that session.
  */
 data class OnboardingUiState(
     val link: String = "",
@@ -14,6 +16,7 @@ data class OnboardingUiState(
     val error: JoinResult? = null,
     val isScanning: Boolean = false,
     val isCameraDenied: Boolean = false,
+    val canCancel: Boolean = false,
 ) {
     /** "Join" is enabled when both fields are filled in and no join is running. */
     val canJoin: Boolean
@@ -40,10 +43,16 @@ sealed interface OnboardingIntent {
 
     /** The user did not allow the camera. */
     data object CameraPermissionDenied : OnboardingIntent
+
+    /** Leave onboarding and keep the current session; only possible with [OnboardingUiState.canCancel]. */
+    data object Cancel : OnboardingIntent
 }
 
 /** One-off events of [OnboardingViewModel]. */
 sealed interface OnboardingEffect {
-    /** The invitation was redeemed and the session saved. */
+    /** The invitation was redeemed and its session replaced the previous one (a first join needs no event). */
     data object Joined : OnboardingEffect
+
+    /** The user left onboarding; the current session stays. */
+    data object Cancelled : OnboardingEffect
 }

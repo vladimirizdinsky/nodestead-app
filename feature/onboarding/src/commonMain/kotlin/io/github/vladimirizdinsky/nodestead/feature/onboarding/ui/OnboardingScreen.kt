@@ -28,6 +28,7 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.MAX_NAME_LENGTH
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_camera_denied
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_cancel
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_intro
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_join
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_link_label
@@ -110,6 +111,11 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
                 Text(stringResource(Res.string.onboarding_join))
             }
         }
+        if (state.canCancel) {
+            TextButton(onClick = { onIntent(OnboardingIntent.Cancel) }, enabled = !state.isJoining) {
+                Text(stringResource(Res.string.onboarding_cancel))
+            }
+        }
     }
 }
 
@@ -152,6 +158,7 @@ private fun OnboardingScreenPreview() {
                 link = "https://home.example/invite/abc",
                 name = "Alex",
                 error = JoinResult.InvitationExpired,
+                canCancel = true,
             ),
             onIntent = {},
         )
