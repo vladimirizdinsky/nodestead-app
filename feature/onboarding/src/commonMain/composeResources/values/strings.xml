@@ -4,6 +4,7 @@
     <string name="onboarding_link_label">Invitation link</string>
     <string name="onboarding_name_label">Your name</string>
     <string name="onboarding_join">Join</string>
+    <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_error_invalid_name">Enter a name of 1–%1$d characters.</string>
     <string name="onboarding_error_link_malformed">This is not an invitation link (https://&lt;server&gt;/invite/&lt;code&gt;).</string>
     <string name="onboarding_error_link_insecure_http">A public server must use https:// – plain http:// is only for local addresses.</string>

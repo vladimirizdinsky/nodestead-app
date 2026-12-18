@@ -12,9 +12,9 @@ import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
-/** Koin module of `composeApp`: the [AppViewModel] of the app shell. */
+/** Koin module of `composeApp`: the [AppViewModel] of the app shell (with use cases of `core:session` / onboarding). */
 val appModule: Module = module {
-    viewModel { AppViewModel(get()) }
+    viewModel { AppViewModel(get(), get(), get()) }
 }
 
 /**
