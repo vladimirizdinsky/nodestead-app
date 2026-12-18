@@ -1,15 +1,15 @@
 <resources>
     <string name="onboarding_title">Vitajte v aplikácii Nodestead</string>
-    <string name="onboarding_intro">Vložte pozývací odkaz, ktorý ste dostali, a zadajte svoje meno.</string>
-    <string name="onboarding_link_label">Pozývací odkaz</string>
+    <string name="onboarding_intro">Vložte odkaz na pripojenie, ktorý ste dostali, a zadajte svoje meno.</string>
+    <string name="onboarding_link_label">Odkaz na pripojenie</string>
     <string name="onboarding_name_label">Vaše meno</string>
     <string name="onboarding_join">Pripojiť sa</string>
     <string name="onboarding_cancel">Zrušiť</string>
     <string name="onboarding_error_invalid_name">Zadajte meno s dĺžkou 1–%1$d znakov.</string>
-    <string name="onboarding_error_link_malformed">Toto nie je pozývací odkaz (https://&lt;server&gt;/invite/&lt;kód&gt;).</string>
+    <string name="onboarding_error_link_malformed">Toto nie je odkaz na pripojenie (https://&lt;server&gt;/invite/&lt;kód&gt;).</string>
     <string name="onboarding_error_link_insecure_http">Verejný server musí používať https:// – obyčajné http:// je len pre lokálne adresy.</string>
-    <string name="onboarding_error_invitation_not_found">Táto pozvánka nie je platná. Možno vypršala – požiadajte o novú.</string>
-    <string name="onboarding_error_invitation_expired">Platnosť pozvánky vypršala alebo už bola použitá – požiadajte o novú.</string>
+    <string name="onboarding_error_invitation_not_found">Tento odkaz nie je platný. Možno vypršal – požiadajte o nový.</string>
+    <string name="onboarding_error_invitation_expired">Platnosť odkazu vypršala alebo už bol použitý – požiadajte o nový.</string>
     <string name="onboarding_error_too_many_attempts">Príliš veľa pokusov. Chvíľu počkajte a skúste to znova.</string>
     <string name="onboarding_error_server_unavailable">Na serveri prebieha údržba. Skúste to neskôr.</string>
     <string name="onboarding_error_server_unreachable">Server sa nepodarilo kontaktovať. Skontrolujte odkaz a pripojenie k sieti.</string>
