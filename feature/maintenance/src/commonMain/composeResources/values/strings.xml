@@ -1,0 +1,5 @@
+<resources>
+    <string name="maintenance_title">Maintenance</string>
+    <string name="maintenance_generic_message">Server is unavailable, retrying…</string>
+    <string name="maintenance_expected_until">Expected until %1$s</string>
+</resources>
