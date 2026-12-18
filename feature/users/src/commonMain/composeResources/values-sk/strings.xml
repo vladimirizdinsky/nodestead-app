@@ -1,0 +1,25 @@
+<resources>
+    <string name="users_invite_title">Pozvať niekoho</string>
+    <string name="users_invite_role_label">Rola</string>
+    <string name="users_role_admin">Správca</string>
+    <string name="users_role_user">Používateľ</string>
+    <string name="users_role_visitor">Návštevník</string>
+    <string name="users_invite_validity_label">Platnosť</string>
+    <string name="users_validity_15m">15 min</string>
+    <string name="users_validity_1h">1 hodina</string>
+    <string name="users_validity_3h">3 hodiny</string>
+    <string name="users_validity_6h">6 hodín</string>
+    <string name="users_validity_12h">12 hodín</string>
+    <string name="users_invite_create">Vytvoriť pozvánku</string>
+    <string name="users_invite_qr_description">QR kód pozývacieho odkazu</string>
+    <string name="users_invite_hint">Naskenujte QR kód druhým zariadením alebo pošlite odkaz. Platí iba raz.</string>
+    <string name="users_invite_expires">Platí do %1$s</string>
+    <string name="users_invite_copy">Kopírovať odkaz</string>
+    <string name="users_invite_share">Zdieľať</string>
+    <string name="users_invite_new">Nová pozvánka</string>
+    <string name="users_invite_close">Zavrieť</string>
+    <string name="users_error_forbidden">Pozývať môže iba správca.</string>
+    <string name="users_error_server_unavailable">Server je v údržbe. Skúste to neskôr.</string>
+    <string name="users_error_server_unreachable">Server je nedostupný. Skontrolujte pripojenie.</string>
+    <string name="users_error_unexpected">Niečo sa pokazilo. Skúste to znova.</string>
+</resources>

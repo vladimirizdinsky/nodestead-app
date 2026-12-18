@@ -4,6 +4,7 @@ import io.github.vladimirizdinsky.nodestead.core.network.networkModule
 import io.github.vladimirizdinsky.nodestead.core.session.sessionModule
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.di.maintenanceModule
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.di.onboardingModule
+import io.github.vladimirizdinsky.nodestead.feature.users.di.usersModule
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -21,7 +22,7 @@ val appModule: Module = module {
  * creates from the invitation link. [appVersion] is sent to the server with every request.
  */
 fun appModules(appVersion: String): List<Module> =
-    listOf(sessionModule, networkModule(appVersion), maintenanceModule, onboardingModule, appModule)
+    listOf(sessionModule, networkModule(appVersion), maintenanceModule, onboardingModule, usersModule, appModule)
 
 /**
  * Starts Koin once per process with [appModules]; called by the platform entry points before [App].

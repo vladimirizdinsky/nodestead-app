@@ -7,7 +7,22 @@ enum class AppScreen {
 
     /** A session exists: the app content (behind the maintenance check). */
     Ready,
+
+    /** An admin invites someone (`feature:users`, behind the maintenance check). */
+    Invite,
 }
 
-/** Everything [App] renders: which top-level [screen] is shown. */
-data class AppUiState(val screen: AppScreen = AppScreen.NeedsOnboarding)
+/** Everything [App] renders: which top-level [screen] is shown and whether the user may [canInvite] others. */
+data class AppUiState(
+    val screen: AppScreen = AppScreen.NeedsOnboarding,
+    val canInvite: Boolean = false,
+)
+
+/** User intents sent to [AppViewModel.onIntent]. */
+sealed interface AppIntent {
+    /** Open the invite screen (admins only). */
+    data object OpenInvite : AppIntent
+
+    /** Leave the invite screen. */
+    data object CloseInvite : AppIntent
+}

@@ -45,3 +45,27 @@ data class Redemption(
 ) {
     override fun toString(): String = "Redemption(token=***, user=$user)"
 }
+
+/**
+ * Body of `POST /api/invitations` (`InvitationRequest` in `openapi.yaml`); [role] is `admin`, `user` or `visitor`,
+ * [validity] one of `15m`, `1h`, `3h`, `6h`, `12h`.
+ */
+@Serializable
+data class InvitationRequest(
+    val role: String,
+    val validity: String,
+)
+
+/**
+ * Answer of `POST /api/invitations` (`Invitation` in `openapi.yaml`): the one-time [code], the invitation [link]
+ * `<server URL>/invite/<code>` and [expiresAt] (ISO 8601 date-time). [toString] hides the code and the link.
+ */
+@Serializable
+data class Invitation(
+    val code: String,
+    val link: String,
+    val expiresAt: String,
+    val userId: String,
+) {
+    override fun toString(): String = "Invitation(code=***, link=***, expiresAt=$expiresAt, userId=$userId)"
+}
