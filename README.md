@@ -66,7 +66,8 @@ use `https`.
 
 "Open in Nodestead" on the server's invite page opens the app with the deep link
 `nodestead://invite?link=<url-encoded invitation link>`; the link is checked by the same parser and filled into
-onboarding. If the app already has a session, it asks first and clears the session only when the user agrees.
+onboarding. If the app already has a session, it asks first; the current session stays until joining with the
+invitation succeeds, and "Cancel" in onboarding returns to the app with it.
 Links that are not usable invitation links are ignored. Manual check on Android (emulator / device):
 ```
 adb shell am start -a android.intent.action.VIEW \

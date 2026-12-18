@@ -41,7 +41,11 @@ fun App(deepLinks: Flow<String> = emptyFlow()) {
                 deepLinks.collect { viewModel.onIntent(AppIntent.DeepLinkOpened(it)) }
             }
             when (state.screen) {
-                AppScreen.NeedsOnboarding -> OnboardingRoute(modifier)
+                AppScreen.NeedsOnboarding -> OnboardingRoute(
+                    modifier = modifier,
+                    onJoined = { viewModel.onIntent(AppIntent.OnboardingJoined) },
+                    onCancelled = { viewModel.onIntent(AppIntent.OnboardingCancelled) },
+                )
                 AppScreen.Ready -> MaintenanceRoute(modifier) { Content(it) }
             }
             if (state.invitationToConfirm != null) ReplaceSessionDialog(viewModel::onIntent)

@@ -42,7 +42,7 @@
   - `domain`: domain models, repository **interfaces**, use cases – no Ktor, no DTOs, no platform code
   - `data`: repository implementations, DTOs / API models, mappers `dto → domain`
   - `ui`: ViewModel (MVI) + composables
-  - **use case**: one per action, even if it only forwards the call; a `fun interface` with `operator fun invoke(...)` (so ViewModel tests can fake it) implemented by a `…UseCaseImpl` class that depends only on repository interfaces (or other use cases)
+  - **use case**: one per action, even if it only forwards the call; a `fun interface` with `operator fun invoke(...)` (so ViewModel tests can fake it) implemented by a `…UseCaseImpl` class that depends only on repository interfaces (or other use cases); **one use case per file** – the `fun interface` and its `Impl` together in a file named after the use case (e.g. `JoinServerUseCase.kt`), tested in its own `…UseCaseTest`
   - **ViewModel** depends only on use cases – never on a repository, `NodesteadApi`, `core:network` types or a DTO
   - repositories and use cases are provided through Koin (each module's own Koin module)
 - **MVI:** every screen has, in `feature:<name>/ui`:

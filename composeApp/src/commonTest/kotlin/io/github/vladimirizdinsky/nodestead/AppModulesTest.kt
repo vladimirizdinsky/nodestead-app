@@ -1,7 +1,6 @@
 package io.github.vladimirizdinsky.nodestead
 
 import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
-import io.github.vladimirizdinsky.nodestead.core.session.ClearSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -40,7 +39,6 @@ class AppModulesTest {
         assertNotNull(koin.get<HttpClient>())
         assertNotNull(koin.get<SessionStore>())
         assertNotNull(koin.get<ObserveSessionUseCase>())
-        assertNotNull(koin.get<ClearSessionUseCase>())
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<NodesteadApi>())
         assertNotNull(koin.get<ServerStatusRepository>())

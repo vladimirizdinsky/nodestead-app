@@ -13,7 +13,7 @@ import org.koin.mp.KoinPlatform
 
 /** Koin module of `composeApp`: the [AppViewModel] of the app shell (with use cases of `core:session` / onboarding). */
 val appModule: Module = module {
-    viewModel { AppViewModel(get(), get(), get(), get()) }
+    viewModel { AppViewModel(get(), get(), get()) }
 }
 
 /**

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_title">Nodestead</string>
     <string name="replace_session_title">Join another server?</string>
-    <string name="replace_session_text">This app is already connected to a server. To use the invitation, it disconnects from that server first.</string>
+    <string name="replace_session_text">This app is already connected to a server. It stays connected until you join with the invitation, and you can still cancel.</string>
     <string name="replace_session_confirm">Use invitation</string>
     <string name="replace_session_cancel">Keep current</string>
 </resources>

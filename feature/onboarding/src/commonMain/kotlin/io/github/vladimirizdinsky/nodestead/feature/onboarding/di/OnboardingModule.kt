@@ -28,5 +28,5 @@ val onboardingModule = module {
     factory<ParseInviteDeepLinkUseCase> { ParseInviteDeepLinkUseCaseImpl() }
     factory<OpenInvitationUseCase> { OpenInvitationUseCaseImpl(get()) }
     factory<ObserveOpenedInvitationsUseCase> { ObserveOpenedInvitationsUseCaseImpl(get()) }
-    viewModel { OnboardingViewModel(get(), get()) }
+    viewModel { OnboardingViewModel(get(), get(), get()) }
 }

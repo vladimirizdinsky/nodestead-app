@@ -1,6 +1,5 @@
 package io.github.vladimirizdinsky.nodestead
 
-import io.github.vladimirizdinsky.nodestead.core.session.ClearSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
@@ -33,17 +32,13 @@ class AppViewModelTest {
     private val sessions = MutableStateFlow<Session?>(null)
     private val observeSession = ObserveSessionUseCase { sessions }
 
-    /** Calls of the use cases in order, e.g. `open:<link>` and `clear`. */
+    /** Calls of the use cases in order, e.g. `open:<link>`. */
     private val calls = mutableListOf<String>()
 
     private fun viewModel() = AppViewModel(
         observeSession = observeSession,
         parseInviteDeepLink = ParseInviteDeepLinkUseCase { uri -> link.takeIf { uri == deepLink } },
         openInvitation = OpenInvitationUseCase { calls += "open:$it" },
-        clearSession = ClearSessionUseCase {
-            calls += "clear"
-            sessions.value = null
-        },
     )
 
     @BeforeTest
@@ -60,7 +55,7 @@ class AppViewModelTest {
     fun withoutSessionNeedsOnboarding() = runTest {
         val viewModel = viewModel()
 
-        assertEquals(AppUiState(AppScreen.NeedsOnboarding), viewModel.state.value)
+        assertEquals(AppUiState(), viewModel.state.value)
     }
 
     @Test
@@ -69,7 +64,7 @@ class AppViewModelTest {
 
         val viewModel = viewModel()
 
-        assertEquals(AppUiState(AppScreen.Ready), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
     }
 
     @Test
@@ -78,7 +73,7 @@ class AppViewModelTest {
 
         sessions.value = session
 
-        assertEquals(AppUiState(AppScreen.Ready), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
     }
 
     @Test
@@ -88,7 +83,7 @@ class AppViewModelTest {
 
         sessions.value = null
 
-        assertEquals(AppUiState(AppScreen.NeedsOnboarding), viewModel.state.value)
+        assertEquals(AppUiState(), viewModel.state.value)
     }
 
     @Test
@@ -98,7 +93,7 @@ class AppViewModelTest {
         viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
 
         assertEquals(listOf("open:$link"), calls)
-        assertEquals(AppUiState(AppScreen.NeedsOnboarding), viewModel.state.value)
+        assertEquals(AppUiState(), viewModel.state.value)
     }
 
     @Test
@@ -109,7 +104,7 @@ class AppViewModelTest {
         viewModel.onIntent(AppIntent.DeepLinkOpened("nodestead://invite?link=nothing"))
 
         assertTrue(calls.isEmpty())
-        assertEquals(AppUiState(AppScreen.Ready), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
     }
 
     @Test
@@ -120,19 +115,64 @@ class AppViewModelTest {
         viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
 
         assertTrue(calls.isEmpty())
-        assertEquals(AppUiState(AppScreen.Ready, invitationToConfirm = link), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true, invitationToConfirm = link), viewModel.state.value)
     }
 
     @Test
-    fun confirmedReplacementClearsSessionAndOpensInvitation() = runTest {
+    fun confirmedReplacementOpensInvitationAndKeepsSession() = runTest {
         sessions.value = session
         val viewModel = viewModel()
         viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
 
         viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
 
-        assertEquals(listOf("open:$link", "clear"), calls)
-        assertEquals(AppUiState(AppScreen.NeedsOnboarding), viewModel.state.value)
+        assertEquals(listOf("open:$link"), calls)
+        assertEquals(session, sessions.value)
+        assertEquals(AppUiState(hasSession = true, isReplacingSession = true), viewModel.state.value)
+        assertEquals(AppScreen.NeedsOnboarding, viewModel.state.value.screen)
+    }
+
+    @Test
+    fun joinAfterConfirmationShowsTheNewSession() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
+        viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
+        val joined = session.copy(serverUrl = "https://home.example.org", token = "new-token")
+
+        // onboarding saves the new session over the old one, then reports the join
+        sessions.value = joined
+        viewModel.onIntent(AppIntent.OnboardingJoined)
+
+        assertEquals(joined, sessions.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+        assertEquals(AppScreen.Ready, viewModel.state.value.screen)
+    }
+
+    @Test
+    fun cancelledOnboardingReturnsToTheOldSession() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
+        viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
+
+        viewModel.onIntent(AppIntent.OnboardingCancelled)
+
+        assertEquals(session, sessions.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+        assertEquals(AppScreen.Ready, viewModel.state.value.screen)
+    }
+
+    @Test
+    fun sessionClearedWhileReplacingEndsTheReplacement() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
+        viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
+
+        sessions.value = null
+
+        assertEquals(AppUiState(), viewModel.state.value)
     }
 
     @Test
@@ -144,7 +184,7 @@ class AppViewModelTest {
         viewModel.onIntent(AppIntent.ReplaceSessionDismissed)
 
         assertTrue(calls.isEmpty())
-        assertEquals(AppUiState(AppScreen.Ready), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
     }
 
     @Test
@@ -155,6 +195,6 @@ class AppViewModelTest {
         viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
 
         assertTrue(calls.isEmpty())
-        assertEquals(AppUiState(AppScreen.Ready), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
     }
 }

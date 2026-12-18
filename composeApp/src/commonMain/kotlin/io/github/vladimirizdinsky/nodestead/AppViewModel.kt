@@ -2,7 +2,6 @@ package io.github.vladimirizdinsky.nodestead
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.vladimirizdinsky.nodestead.core.session.ClearSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.OpenInvitationUseCase
@@ -19,14 +18,14 @@ import kotlinx.coroutines.launch
  * so the app never shows onboarding for a moment when a session exists.
  *
  * An invite deep link ([AppIntent.DeepLinkOpened]) is handed to onboarding right away without a session; with a
- * session the user is asked first, and only [AppIntent.ReplaceSessionConfirmed] clears the session. The shell has no
- * one-off events, so there is no `Effect`.
+ * session the user is asked first. [AppIntent.ReplaceSessionConfirmed] shows onboarding with the link while the
+ * current session stays: a successful join ([AppIntent.OnboardingJoined]) has already saved the new session, and
+ * [AppIntent.OnboardingCancelled] returns to the current one. The shell has no one-off events, so there is no `Effect`.
  */
 class AppViewModel(
     observeSession: ObserveSessionUseCase,
     private val parseInviteDeepLink: ParseInviteDeepLinkUseCase,
     private val openInvitation: OpenInvitationUseCase,
-    private val clearSession: ClearSessionUseCase,
 ) : ViewModel() {
     private val session = observeSession()
 
@@ -41,7 +40,10 @@ class AppViewModel(
         when (intent) {
             is AppIntent.DeepLinkOpened -> openDeepLink(intent.uri)
             AppIntent.ReplaceSessionConfirmed -> replaceSession()
-            AppIntent.ReplaceSessionDismissed -> _state.update { reduce(it, intent) }
+            AppIntent.ReplaceSessionDismissed,
+            AppIntent.OnboardingJoined,
+            AppIntent.OnboardingCancelled,
+            -> _state.update { reduce(it, intent) }
         }
     }
 
@@ -56,26 +58,28 @@ class AppViewModel(
 
     private fun replaceSession() {
         val link = _state.value.invitationToConfirm ?: return
-        _state.update { reduce(it, AppIntent.ReplaceSessionConfirmed) }
-        // the link waits for onboarding, which appears once the session is cleared
         openInvitation(link)
-        clearSession()
+        _state.update { reduce(it, AppIntent.ReplaceSessionConfirmed) }
     }
 }
 
 /** A valid invitation link opened while a session exists. */
 internal data class InvitationOpened(val link: String)
 
-/** Reducer: the state for the current [session]. */
-internal fun reduce(state: AppUiState, session: Session?): AppUiState =
-    state.copy(screen = if (session == null) AppScreen.NeedsOnboarding else AppScreen.Ready)
+/** Reducer: the state for the current [session]; without one there is nothing to replace. */
+internal fun reduce(state: AppUiState, session: Session?): AppUiState = state.copy(
+    hasSession = session != null,
+    isReplacingSession = state.isReplacingSession && session != null,
+)
 
 /** Reducer: ask about [opened] before replacing the session. */
 internal fun reduce(state: AppUiState, opened: InvitationOpened): AppUiState =
     state.copy(invitationToConfirm = opened.link)
 
-/** Reducer: the question about replacing the session is answered. */
+/** Reducer: answers to the question and the end of onboarding. */
 internal fun reduce(state: AppUiState, intent: AppIntent): AppUiState = when (intent) {
-    AppIntent.ReplaceSessionConfirmed, AppIntent.ReplaceSessionDismissed -> state.copy(invitationToConfirm = null)
+    AppIntent.ReplaceSessionConfirmed -> state.copy(invitationToConfirm = null, isReplacingSession = true)
+    AppIntent.ReplaceSessionDismissed -> state.copy(invitationToConfirm = null)
+    AppIntent.OnboardingJoined, AppIntent.OnboardingCancelled -> state.copy(isReplacingSession = false)
     is AppIntent.DeepLinkOpened -> state
 }
