@@ -1,5 +1,5 @@
 <resources>
-    <string name="onboarding_title">Vitajte v Nodestead</string>
+    <string name="onboarding_title">Vitajte v aplikácii Nodestead</string>
     <string name="onboarding_intro">Vložte pozývací odkaz, ktorý ste dostali, a zadajte svoje meno.</string>
     <string name="onboarding_link_label">Pozývací odkaz</string>
     <string name="onboarding_name_label">Vaše meno</string>
