@@ -13,6 +13,14 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // StringResourcesTest checks the Compose resources of all modules
+    val repositoryRoot = rootDir.parentFile
+    systemProperty("nodestead.repositoryRoot", repositoryRoot.absolutePath)
+    inputs.files(
+        fileTree(repositoryRoot) {
+            include("*/src/*/composeResources/**/strings.xml", "*/*/src/*/composeResources/**/strings.xml")
+        },
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 gradlePlugin {

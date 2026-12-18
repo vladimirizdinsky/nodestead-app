@@ -1,0 +1,5 @@
+<resources>
+    <string name="maintenance_title">Údržba</string>
+    <string name="maintenance_generic_message">Server je nedostupný, skúšame to znova…</string>
+    <string name="maintenance_expected_until">Predpokladaný koniec: %1$s</string>
+</resources>

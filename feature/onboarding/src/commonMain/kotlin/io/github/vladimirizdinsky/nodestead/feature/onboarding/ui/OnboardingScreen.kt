@@ -20,21 +20,26 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
-
-private const val TITLE = "Welcome to Nodestead"
-private const val INTRO = "Paste the invitation link you received and enter your name."
-private const val LINK_LABEL = "Invitation link"
-private const val NAME_LABEL = "Your name"
-private const val JOIN = "Join"
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.MAX_NAME_LENGTH
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.Res
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_intro
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_join
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_link_label
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_name_label
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_title
+import org.jetbrains.compose.resources.stringResource
 
 /** Onboarding form: invitation link → name → "Join". Renders only [state] and sends [OnboardingIntent]s. */
 @Composable
 fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> Unit, modifier: Modifier = Modifier) {
-    val linkError = (state.error as? JoinResult.InvalidLink)?.let { linkErrorMessage(it.error) }
-    val nameError = if (state.error == JoinResult.InvalidName) NAME_ERROR else null
-    val otherError = state.error?.takeIf { linkError == null && nameError == null }?.let(::joinErrorMessage)
+    val error = state.error
+    val errorMessage = error?.let(::joinErrorText)?.let { text ->
+        if (error == JoinResult.InvalidName) stringResource(text, MAX_NAME_LENGTH) else stringResource(text)
+    }
+    val linkError = errorMessage?.takeIf { error is JoinResult.InvalidLink }
+    val nameError = errorMessage?.takeIf { error == JoinResult.InvalidName }
+    val otherError = errorMessage?.takeIf { linkError == null && nameError == null }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -42,9 +47,13 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(TITLE, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
         Text(
-            INTRO,
+            stringResource(Res.string.onboarding_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            stringResource(Res.string.onboarding_intro),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -52,7 +61,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
         OutlinedTextField(
             value = state.link,
             onValueChange = { onIntent(OnboardingIntent.LinkChanged(it)) },
-            label = { Text(LINK_LABEL) },
+            label = { Text(stringResource(Res.string.onboarding_link_label)) },
             isError = linkError != null,
             supportingText = linkError?.let { { Text(it) } },
             singleLine = true,
@@ -63,7 +72,7 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
         OutlinedTextField(
             value = state.name,
             onValueChange = { onIntent(OnboardingIntent.NameChanged(it)) },
-            label = { Text(NAME_LABEL) },
+            label = { Text(stringResource(Res.string.onboarding_name_label)) },
             isError = nameError != null,
             supportingText = nameError?.let { { Text(it) } },
             singleLine = true,
@@ -87,26 +96,10 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
                     strokeWidth = 2.dp,
                 )
             } else {
-                Text(JOIN)
+                Text(stringResource(Res.string.onboarding_join))
             }
         }
     }
-}
-
-private const val NAME_ERROR = "Enter a name of 1–40 characters."
-
-private fun linkErrorMessage(error: InvitationLinkError): String = when (error) {
-    InvitationLinkError.Malformed -> "This is not an invitation link (https://<server>/invite/<code>)."
-    InvitationLinkError.InsecureHttp -> "A public server must use https:// – plain http:// is only for local addresses."
-}
-
-private fun joinErrorMessage(error: JoinResult): String = when (error) {
-    JoinResult.InvitationNotFound -> "This invitation is not valid. It may have expired – ask for a new one."
-    JoinResult.InvitationExpired -> "This invitation has expired or was already used – ask for a new one."
-    JoinResult.TooManyAttempts -> "Too many attempts. Please wait a moment and try again."
-    JoinResult.ServerUnavailable -> "The server is in maintenance. Please try again later."
-    JoinResult.ServerUnreachable -> "The server could not be reached. Check the link and your network."
-    else -> "Something went wrong. Please try again."
 }
 
 @Preview

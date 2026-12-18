@@ -14,9 +14,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
-
-private const val TITLE = "Maintenance"
-private const val GENERIC_MESSAGE = "Server is unavailable, retrying…"
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.Res
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.maintenance_expected_until
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.maintenance_generic_message
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.maintenance_title
+import org.jetbrains.compose.resources.stringResource
 
 /** Shown instead of the app content while [MaintenanceUiState.isDown]; renders only [state]. */
 @Composable
@@ -30,19 +32,20 @@ fun MaintenanceScreen(state: MaintenanceUiState, modifier: Modifier = Modifier) 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = TITLE,
+            text = stringResource(Res.string.maintenance_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = maintenance?.message ?: GENERIC_MESSAGE,
+            // The server's own message is shown as is; only the fallback is localized
+            text = maintenance?.message ?: stringResource(Res.string.maintenance_generic_message),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         maintenance?.until?.let { until ->
             Text(
-                text = "Expected until $until",
+                text = stringResource(Res.string.maintenance_expected_until, until),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

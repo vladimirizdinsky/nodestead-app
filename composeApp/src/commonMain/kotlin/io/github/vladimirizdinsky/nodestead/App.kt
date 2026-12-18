@@ -11,9 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.vladimirizdinsky.nodestead.composeapp.resources.Res
+import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_title
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
 import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -41,7 +44,7 @@ fun App() {
 private fun Content(modifier: Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Text(
-            text = "Nodestead",
+            text = stringResource(Res.string.app_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
         )

@@ -16,4 +16,13 @@ class NamespaceTest {
     fun singleSegmentPath() {
         assertEquals("io.github.vladimirizdinsky.nodestead.composeApp", namespaceFor(":composeApp"))
     }
+
+    @Test
+    fun resourcesPackageIsLowercaseNamespace() {
+        assertEquals("io.github.vladimirizdinsky.nodestead.composeapp.resources", resourcesPackageFor(":composeApp"))
+        assertEquals(
+            "io.github.vladimirizdinsky.nodestead.feature.onboarding.resources",
+            resourcesPackageFor(":feature:onboarding"),
+        )
+    }
 }
