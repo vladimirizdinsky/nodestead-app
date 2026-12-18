@@ -29,7 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root of the app: the theme and a switch between the feature routes chosen by [AppViewModel] – onboarding without
- * a session, otherwise the content (or, for an admin, the invite screen) behind the maintenance check. Each route
+ * a session, otherwise the content (or, for an admin, the users screen) behind the maintenance check. Each route
  * wires its own feature; objects come from Koin, started by the entry point with [initKoin]. [deepLinks] are the URIs
  * the platform opened the app with (e.g. `nodestead://invite?link=…`); each one is sent to [AppViewModel] once.
  */
