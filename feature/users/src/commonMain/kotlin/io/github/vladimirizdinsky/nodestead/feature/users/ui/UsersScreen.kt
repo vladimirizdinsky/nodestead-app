@@ -2,12 +2,12 @@ package io.github.vladimirizdinsky.nodestead.feature.users.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,8 +28,8 @@ import io.github.vladimirizdinsky.nodestead.feature.users.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_server_unavailable
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_server_unreachable
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_error_unexpected
-import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_close
-import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_invite_title
+import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_list_add
+import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_list_close
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_list_forbidden
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_list_invitations
 import io.github.vladimirizdinsky.nodestead.feature.users.resources.users_list_retry
@@ -58,20 +58,20 @@ internal fun usersErrorText(error: UsersError): StringResource = when (error) {
  */
 @Composable
 fun UsersScreen(state: UsersUiState, onIntent: (UsersIntent) -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            stringResource(Res.string.users_list_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        state.members.forEach { member ->
+        item {
+            Text(
+                stringResource(Res.string.users_list_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        items(state.members, key = { it.id }) { member ->
             UserRow(member.name, stringResource(roleText(member.role))) {
                 if (member.isSelf) {
                     Text(stringResource(Res.string.users_list_you), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -81,23 +81,31 @@ fun UsersScreen(state: UsersUiState, onIntent: (UsersIntent) -> Unit, modifier: 
             }
         }
         if (state.invitations.isNotEmpty()) {
-            Text(stringResource(Res.string.users_list_invitations), style = MaterialTheme.typography.titleMedium)
+            item {
+                Text(stringResource(Res.string.users_list_invitations), style = MaterialTheme.typography.titleMedium)
+            }
         }
-        state.invitations.forEach { invitation ->
+        items(state.invitations, key = { it.id }) { invitation ->
             val expiry = expiryText(invitation.expiresAt)
             UserRow(stringResource(roleText(invitation.role)), stringResource(expiry.text, expiry.time)) {
                 RevokeButton { onIntent(UsersIntent.RevokeRequested(invitation)) }
             }
         }
-        if (state.isLoading) CircularProgressIndicator()
+        if (state.isLoading) item { CircularProgressIndicator() }
         state.loadError?.let { error ->
-            ErrorText(error)
-            OutlinedButton(onClick = { onIntent(UsersIntent.Refresh) }) {
-                Text(stringResource(Res.string.users_list_retry))
+            item { ErrorText(error) }
+            item {
+                OutlinedButton(onClick = { onIntent(UsersIntent.Refresh) }) {
+                    Text(stringResource(Res.string.users_list_retry))
+                }
             }
         }
-        Button(onClick = { onIntent(UsersIntent.AddUser) }) { Text(stringResource(Res.string.users_invite_title)) }
-        TextButton(onClick = { onIntent(UsersIntent.Close) }) { Text(stringResource(Res.string.users_invite_close)) }
+        item {
+            Button(onClick = { onIntent(UsersIntent.AddUser) }) { Text(stringResource(Res.string.users_list_add)) }
+        }
+        item {
+            TextButton(onClick = { onIntent(UsersIntent.Close) }) { Text(stringResource(Res.string.users_list_close)) }
+        }
     }
     state.userToRevoke?.let { RevokeDialog(it, state, onIntent) }
 }

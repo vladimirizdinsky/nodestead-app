@@ -8,28 +8,28 @@ enum class AppScreen {
     /** A session exists: the app content (behind the maintenance check). */
     Ready,
 
-    /** An admin invites someone (`feature:users`, behind the maintenance check). */
-    Invite,
+    /** An admin manages users (`feature:users`, behind the maintenance check). */
+    Users,
 }
 
 /**
  * Everything [App] renders. [hasSession] follows the stored session; [isReplacingSession] is `true` after the user
  * agreed to join with an opened invitation while the current session stays until the join succeeds;
- * [invitationToConfirm] is the invitation the user is asked about. [canInvite] is `true` for an admin, who may open
- * the invite screen ([isInviteOpen]).
+ * [invitationToConfirm] is the invitation the user is asked about. [canManageUsers] is `true` for an admin, who may
+ * open the users screen ([isUsersOpen]).
  */
 data class AppUiState(
     val hasSession: Boolean = false,
     val isReplacingSession: Boolean = false,
     val invitationToConfirm: String? = null,
-    val canInvite: Boolean = false,
-    val isInviteOpen: Boolean = false,
+    val canManageUsers: Boolean = false,
+    val isUsersOpen: Boolean = false,
 ) {
-    /** Onboarding without a session or while joining another server, otherwise the invite screen or the content. */
+    /** Onboarding without a session or while joining another server, otherwise the users screen or the content. */
     val screen: AppScreen
         get() = when {
             !hasSession || isReplacingSession -> AppScreen.NeedsOnboarding
-            isInviteOpen -> AppScreen.Invite
+            isUsersOpen -> AppScreen.Users
             else -> AppScreen.Ready
         }
 }
@@ -51,9 +51,9 @@ sealed interface AppIntent {
     /** The user left onboarding; the app returns to the current session. */
     data object OnboardingCancelled : AppIntent
 
-    /** Open the invite screen (admins only). */
-    data object OpenInvite : AppIntent
+    /** Open the users screen (admins only). */
+    data object OpenUsers : AppIntent
 
-    /** Leave the invite screen. */
-    data object CloseInvite : AppIntent
+    /** Leave the users screen. */
+    data object CloseUsers : AppIntent
 }

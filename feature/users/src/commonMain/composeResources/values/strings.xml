@@ -29,6 +29,8 @@
     <string name="users_list_revoke">Revoke</string>
     <string name="users_list_retry">Try again</string>
     <string name="users_list_forbidden">Only an admin can manage users.</string>
+    <string name="users_list_add">Add user</string>
+    <string name="users_list_close">Close</string>
     <string name="users_revoke_title">Revoke access?</string>
     <string name="users_revoke_member">%1$s will lose access on all their devices.</string>
     <string name="users_revoke_invitation">The invitation will no longer work.</string>
