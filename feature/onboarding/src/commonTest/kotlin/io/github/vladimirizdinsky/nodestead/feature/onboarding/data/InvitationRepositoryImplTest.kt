@@ -1,6 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.feature.onboarding.data
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -16,11 +16,11 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlinx.coroutines.test.runTest
-import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 
 class InvitationRepositoryImplTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
@@ -29,7 +29,10 @@ class InvitationRepositoryImplTest {
     private val sessionStore = SessionStore(storage)
 
     private fun repository(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        InvitationRepositoryImpl(NodesteadApi(HttpClient(MockEngine(handler)), sessionStore, "0.2.0"), sessionStore)
+        InvitationRepositoryImpl(
+            OnboardingApi(ApiClient(HttpClient(MockEngine(handler)), sessionStore, "0.2.0")),
+            sessionStore,
+        )
 
     private fun respondingWith(status: HttpStatusCode, body: String = "") =
         repository { respond(body, status, jsonHeaders) }
@@ -83,7 +86,7 @@ class InvitationRepositoryImplTest {
         val store = SessionStore(MemoryStorage(failOnWrite = true))
         val body = """{"token":"new-token","user":{"id":"u7","name":"Alex","role":"user"}}"""
         val engine = MockEngine { respond(body, HttpStatusCode.Created, jsonHeaders) }
-        val api = NodesteadApi(HttpClient(engine), store, "0.2.0")
+        val api = OnboardingApi(ApiClient(HttpClient(engine), store, "0.2.0"))
 
         val result = InvitationRepositoryImpl(api, store).redeem(link, "Alex")
 
@@ -93,7 +96,7 @@ class InvitationRepositoryImplTest {
 }
 
 /** In-memory storage; [failOnWrite] simulates a platform storage that refuses the value. */
-private class MemoryStorage(private val failOnWrite: Boolean = false) : SecureStorage {
+internal class MemoryStorage(private val failOnWrite: Boolean = false) : SecureStorage {
     private var value: String? = null
 
     override fun read(): String? = value

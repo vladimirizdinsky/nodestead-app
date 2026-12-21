@@ -10,13 +10,14 @@ import kotlinx.serialization.json.Json
 import kotlin.coroutines.cancellation.CancellationException
 
 /** JSON configuration shared by all API calls. Unknown fields are ignored. */
+@PublishedApi
 internal val apiJson = Json { ignoreUnknownKeys = true }
 
 /** Thrown into [ApiResult.Failure] when the server answers with an unexpected status code. */
 class UnexpectedStatusException(val status: HttpStatusCode) : Exception("Unexpected HTTP status $status")
 
 /**
- * Runs a request to the server API and maps its response. Every API call goes through this function, so all
+ * Runs a request to the server API and maps its response. Every call of [ApiClient] goes through this function, so all
  * calls report maintenance the same way:
  * - `2xx` → [ApiResult.Success] with the decoded body
  * - `503` → [ApiResult.Maintenance], with `null` when the body is not a valid `MaintenanceStatus`
@@ -24,6 +25,7 @@ class UnexpectedStatusException(val status: HttpStatusCode) : Exception("Unexpec
  * - other status codes and exceptions → [ApiResult.Failure]
  */
 @Suppress("TooGenericExceptionCaught") // any network or decoding error becomes a Failure
+@PublishedApi
 internal suspend inline fun <reified T> apiCall(request: () -> HttpResponse): ApiResult<T> =
     try {
         val response = request()

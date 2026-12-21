@@ -1,6 +1,6 @@
 package io.github.vladimirizdinsky.nodestead
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -16,7 +16,11 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.PendingInv
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingViewModel
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.CreateInvitationUseCase
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.InviteRepository
+import io.github.vladimirizdinsky.nodestead.feature.users.domain.LoadUsersUseCase
+import io.github.vladimirizdinsky.nodestead.feature.users.domain.RevokeUserUseCase
+import io.github.vladimirizdinsky.nodestead.feature.users.domain.UsersRepository
 import io.github.vladimirizdinsky.nodestead.feature.users.ui.InviteViewModel
+import io.github.vladimirizdinsky.nodestead.feature.users.ui.UsersViewModel
 import io.ktor.client.HttpClient
 import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
@@ -43,7 +47,7 @@ class AppModulesTest {
         assertNotNull(koin.get<SessionStore>())
         assertNotNull(koin.get<ObserveSessionUseCase>())
         assertNotNull(koin.get<AppViewModel>())
-        assertNotNull(koin.get<NodesteadApi>())
+        assertNotNull(koin.get<ApiClient>())
         assertNotNull(koin.get<ServerStatusRepository>())
         assertNotNull(koin.get<CheckServerStatusUseCase>())
         assertNotNull(koin.get<MaintenanceViewModel>())
@@ -56,6 +60,10 @@ class AppModulesTest {
         assertNotNull(koin.get<InviteRepository>())
         assertNotNull(koin.get<CreateInvitationUseCase>())
         assertNotNull(koin.get<InviteViewModel>())
+        assertNotNull(koin.get<UsersRepository>())
+        assertNotNull(koin.get<LoadUsersUseCase>())
+        assertNotNull(koin.get<RevokeUserUseCase>())
+        assertNotNull(koin.get<UsersViewModel>())
     }
 
     @Test

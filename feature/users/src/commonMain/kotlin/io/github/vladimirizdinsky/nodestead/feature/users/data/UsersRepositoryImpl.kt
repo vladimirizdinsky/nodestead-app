@@ -1,9 +1,7 @@
 package io.github.vladimirizdinsky.nodestead.feature.users.data
 
 import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
 import io.github.vladimirizdinsky.nodestead.core.network.UnexpectedStatusException
-import io.github.vladimirizdinsky.nodestead.core.network.UserEntry
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.InvitationRole
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.LoadUsersResult
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.ManagedUser
@@ -15,7 +13,7 @@ import kotlinx.io.IOException
 import kotlin.time.Instant
 
 /** [UsersRepository] over `GET /api/users` and `DELETE /api/users/{id}`. */
-class UsersRepositoryImpl(private val api: NodesteadApi) : UsersRepository {
+internal class UsersRepositoryImpl(private val api: UsersApi) : UsersRepository {
     override suspend fun list(): LoadUsersResult = when (val result = api.listUsers()) {
         is ApiResult.Success -> {
             val users = result.value.users.map { it.toDomain() }

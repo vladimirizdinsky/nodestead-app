@@ -1,6 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.feature.users.data
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -34,15 +34,17 @@ class InviteRepositoryImplTest {
 
     private fun repository(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         InviteRepositoryImpl(
-            NodesteadApi(
-                HttpClient(
-                    MockEngine {
-                        requests += it
-                        handler(it)
-                    },
+            UsersApi(
+                ApiClient(
+                    HttpClient(
+                        MockEngine {
+                            requests += it
+                            handler(it)
+                        },
+                    ),
+                    sessionStore,
+                    "0.3.0",
                 ),
-                sessionStore,
-                "0.3.0",
             ),
         )
 

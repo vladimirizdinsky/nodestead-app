@@ -1,7 +1,8 @@
 package io.github.vladimirizdinsky.nodestead.feature.onboarding.di
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.data.InvitationRepositoryImpl
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.data.OnboardingApi
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.data.PendingInvitationRepositoryImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCaseImpl
@@ -20,10 +21,12 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /**
- * Koin module of `feature:onboarding`; needs a [NodesteadApi] (`core:network`) and the session store. The pending
- * invitations are shared, so a deep link opened by the app shell reaches the onboarding ViewModel.
+ * Koin module of `feature:onboarding`; provides its [OnboardingApi]; needs the [ApiClient] (`core:network`) and the
+ * session store. The pending invitations are shared, so a deep link opened by the app shell reaches the onboarding
+ * ViewModel.
  */
 val onboardingModule = module {
+    factory { OnboardingApi(get()) }
     factory<InvitationRepository> { InvitationRepositoryImpl(get(), get()) }
     single<PendingInvitationRepository> { PendingInvitationRepositoryImpl() }
     factory<JoinServerUseCase> { JoinServerUseCaseImpl(get()) }
