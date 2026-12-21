@@ -26,7 +26,11 @@ import kotlin.test.assertTrue
 class StatusApiTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
     private val requests = mutableListOf<HttpRequestData>()
-    private val session = Session("http://server.test/", "device-token", SessionUser("u1", "Living room tablet", "user"))
+    private val session = Session(
+        serverUrl = "http://server.test/",
+        token = "device-token",
+        user = SessionUser("u1", "Living room tablet", "user"),
+    )
 
     private fun api(body: String, store: SessionStore = SessionStore(MemoryStorage()).also { it.save(session) }) =
         StatusApi(

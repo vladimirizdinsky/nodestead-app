@@ -28,6 +28,10 @@ const val APP_VERSION_HEADER = "X-App-Version"
  * @param httpClient client with the platform engine (OkHttp on Android, Darwin on iOS) or a mock engine in tests
  * @param sessionStore the current session (server address + device token)
  * @param appVersion version of this app, sent as [APP_VERSION_HEADER]
+
+ *
+ * The `@PublishedApi internal` members exist only for the public inline call helpers (reified result types); do not
+ * make them private.
  */
 class ApiClient(
     httpClient: HttpClient,
