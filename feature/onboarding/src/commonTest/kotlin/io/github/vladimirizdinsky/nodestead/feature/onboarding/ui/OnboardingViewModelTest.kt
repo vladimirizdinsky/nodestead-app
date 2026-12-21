@@ -3,6 +3,7 @@ package io.github.vladimirizdinsky.nodestead.feature.onboarding.ui
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
@@ -59,6 +60,7 @@ class OnboardingViewModelTest {
             calls += link to name
             result()
         },
+        CheckInvitationLinkUseCaseImpl(),
         ObserveOpenedInvitationsUseCase { opened.receiveAsFlow() },
         ObserveSessionUseCase { sessions },
     )
@@ -137,6 +139,90 @@ class OnboardingViewModelTest {
 
             assertEquals(it, viewModel.state.value.error)
         }
+    }
+
+    @Test
+    fun scannedInvitationLinkFillsInTheLink() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+        assertTrue(viewModel.state.value.isScanning)
+
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned("$link\n"))
+
+        assertEquals(OnboardingUiState(link = link), viewModel.state.value)
+    }
+
+    @Test
+    fun scannedOtherTextShowsAnErrorAndKeepsTheLink() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.LinkChanged("typed"))
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned("http://example.org/invite/abc"))
+
+        val state = viewModel.state.value
+        assertEquals("typed", state.link)
+        assertFalse(state.isScanning)
+        assertEquals(JoinResult.InvalidLink(InvitationLinkError.InsecureHttp), state.error)
+    }
+
+    @Test
+    fun scansAfterTheScannerClosedAreIgnored() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned(link))
+
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned("not a link"))
+
+        assertEquals(OnboardingUiState(link = link), viewModel.state.value)
+    }
+
+    @Test
+    fun cancelClosesTheScanner() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        viewModel.onIntent(OnboardingIntent.CancelScan)
+
+        assertEquals(OnboardingUiState(), viewModel.state.value)
+    }
+
+    @Test
+    fun deniedCameraKeepsPastingAndIsExplainedUntilTheNextScan() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        viewModel.onIntent(OnboardingIntent.CameraPermissionDenied)
+
+        assertEquals(OnboardingUiState(isCameraDenied = true), viewModel.state.value)
+        viewModel.onIntent(OnboardingIntent.LinkChanged(link))
+        assertEquals(link, viewModel.state.value.link)
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+        assertFalse(viewModel.state.value.isCameraDenied)
+    }
+
+    @Test
+    fun scannerDoesNotOpenWhileJoining() {
+        val viewModel = viewModel { CompletableDeferred<JoinResult>().await() }
+        viewModel.fillIn()
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        assertFalse(viewModel.state.value.isScanning)
+    }
+
+    @Test
+    fun joinClosesTheScanner() {
+        val viewModel = viewModel { CompletableDeferred<JoinResult>().await() }
+        viewModel.fillIn()
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        viewModel.onIntent(OnboardingIntent.Join)
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned("https://other.example.org/invite/xyz"))
+
+        assertFalse(viewModel.state.value.isScanning)
+        assertEquals(link, viewModel.state.value.link)
     }
 
     @Test
