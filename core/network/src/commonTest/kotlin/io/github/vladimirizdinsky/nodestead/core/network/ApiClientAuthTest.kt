@@ -10,6 +10,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -19,7 +20,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class NodesteadApiAuthTest {
+/** Session handling of [ApiClient.authenticatedCall] and [ApiClient.sessionServerCall]. */
+class ApiClientAuthTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
     private val session = Session(
         serverUrl = "http://home.test:8080/",
@@ -28,10 +30,10 @@ class NodesteadApiAuthTest {
     )
     private val requests = mutableListOf<HttpRequestData>()
 
-    private fun api(
+    private fun client(
         store: SessionStore,
         handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
-    ) = NodesteadApi(
+    ) = ApiClient(
         HttpClient(
             MockEngine {
                 requests += it
@@ -44,17 +46,20 @@ class NodesteadApiAuthTest {
 
     private fun storeWithSession() = SessionStore(InMemorySecureStorage()).also { it.save(session) }
 
+    private suspend fun ApiClient.authenticatedProbe(): ApiResult<Probe> = authenticatedCall("/test/probe")
+
+    private suspend fun ApiClient.sessionServerProbe(): ApiResult<Probe> = sessionServerCall("/test/probe")
+
     @Test
-    fun meSendsBearerTokenToSessionServer() = runTest {
-        val api = api(storeWithSession()) {
-            respond("""{"id":"u1","name":"Kitchen tablet","role":"user"}""", HttpStatusCode.OK, jsonHeaders)
-        }
+    fun authenticatedCallSendsBearerTokenToSessionServer() = runTest {
+        val client = client(storeWithSession()) { respond("""{"value":"ok"}""", HttpStatusCode.OK, jsonHeaders) }
 
-        val result = api.getMe()
+        val result = client.authenticatedCall<Probe>("/test/probe") { method = HttpMethod.Delete }
 
-        assertEquals(ApiResult.Success(User(id = "u1", name = "Kitchen tablet", role = "user")), result)
+        assertEquals(ApiResult.Success(Probe("ok")), result)
         val request = requests.single()
-        assertEquals("http://home.test:8080/api/me", request.url.toString())
+        assertEquals(HttpMethod.Delete, request.method)
+        assertEquals("http://home.test:8080/test/probe", request.url.toString())
         assertEquals("Bearer device-token", request.headers[HttpHeaders.Authorization])
         assertEquals("0.1.1", request.headers[APP_VERSION_HEADER])
     }
@@ -63,7 +68,7 @@ class NodesteadApiAuthTest {
     fun unauthorizedClearsSession() = runTest {
         val store = storeWithSession()
 
-        val result = api(store) { respond("", HttpStatusCode.Unauthorized) }.getMe()
+        val result = client(store) { respond("", HttpStatusCode.Unauthorized) }.authenticatedProbe()
 
         assertEquals(ApiResult.Unauthorized, result)
         assertNull(store.session.value)
@@ -74,10 +79,10 @@ class NodesteadApiAuthTest {
         val store = storeWithSession()
         val newSession = session.copy(token = "new-token")
 
-        val result = api(store) {
+        val result = client(store) {
             store.save(newSession)
             respond("", HttpStatusCode.Unauthorized)
-        }.getMe()
+        }.authenticatedProbe()
 
         assertEquals(ApiResult.Unauthorized, result)
         assertEquals(newSession, store.session.value)
@@ -85,34 +90,37 @@ class NodesteadApiAuthTest {
 
     @Test
     fun authenticatedCallWithoutSessionSendsNothing() = runTest {
-        val result = api(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.OK) }.getMe()
+        val result = client(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.OK) }
+            .authenticatedProbe()
 
         assertEquals(ApiResult.Unauthorized, result)
         assertTrue(requests.isEmpty())
     }
 
     @Test
-    fun statusUsesSessionServerWithoutToken() = runTest {
-        api(storeWithSession()) { respond("", HttpStatusCode.ServiceUnavailable) }.getStatus()
+    fun sessionServerCallUsesSessionServerWithoutToken() = runTest {
+        client(storeWithSession()) { respond("", HttpStatusCode.ServiceUnavailable) }.sessionServerProbe()
 
         val request = requests.single()
-        assertEquals("http://home.test:8080/api/status", request.url.toString())
+        assertEquals("http://home.test:8080/test/probe", request.url.toString())
+        assertEquals("0.1.1", request.headers[APP_VERSION_HEADER])
         assertNull(request.headers[HttpHeaders.Authorization])
     }
 
     @Test
-    fun statusWithoutSessionSendsNothing() = runTest {
-        val result = api(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.OK) }.getStatus()
+    fun sessionServerCallWithoutSessionSendsNothing() = runTest {
+        val result = client(SessionStore(InMemorySecureStorage())) { respond("", HttpStatusCode.OK) }
+            .sessionServerProbe()
 
         assertIs<NoServerException>(assertIs<ApiResult.Failure>(result).cause)
         assertTrue(requests.isEmpty())
     }
 
     @Test
-    fun unauthorizedPublicCallKeepsSession() = runTest {
+    fun unauthorizedCallWithoutTokenKeepsSession() = runTest {
         val store = storeWithSession()
 
-        val result = api(store) { respond("", HttpStatusCode.Unauthorized) }.getStatus()
+        val result = client(store) { respond("", HttpStatusCode.Unauthorized) }.sessionServerProbe()
 
         assertIs<ApiResult.Unauthorized>(result)
         assertEquals(session, store.session.value)

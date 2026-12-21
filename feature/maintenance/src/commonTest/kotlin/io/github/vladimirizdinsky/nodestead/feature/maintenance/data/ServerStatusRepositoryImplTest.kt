@@ -1,6 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.feature.maintenance.data
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -12,10 +12,10 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class ServerStatusRepositoryImplTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
@@ -24,10 +24,12 @@ class ServerStatusRepositoryImplTest {
     private fun repository(status: HttpStatusCode, body: String): ServerStatusRepositoryImpl {
         val engine = MockEngine { respond(body, status, jsonHeaders) }
         return ServerStatusRepositoryImpl(
-            NodesteadApi(
-                HttpClient(engine),
-                sessionStore = SessionStore(MemoryStorage()).also { it.save(session) },
-                appVersion = "0.1.0",
+            StatusApi(
+                ApiClient(
+                    HttpClient(engine),
+                    sessionStore = SessionStore(MemoryStorage()).also { it.save(session) },
+                    appVersion = "0.1.0",
+                ),
             ),
         )
     }
@@ -73,7 +75,7 @@ class ServerStatusRepositoryImplTest {
 }
 
 /** In-memory storage. */
-private class MemoryStorage : SecureStorage {
+internal class MemoryStorage : SecureStorage {
     private var value: String? = null
 
     override fun read(): String? = value

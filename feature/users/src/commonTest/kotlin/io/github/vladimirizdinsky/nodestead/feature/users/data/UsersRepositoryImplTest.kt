@@ -1,6 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.feature.users.data
 
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
+import io.github.vladimirizdinsky.nodestead.core.network.ApiClient
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
@@ -31,7 +31,7 @@ class UsersRepositoryImplTest {
     }
 
     private fun repository(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        UsersRepositoryImpl(NodesteadApi(HttpClient(MockEngine { handler(it) }), sessionStore, "0.3.0"))
+        UsersRepositoryImpl(UsersApi(ApiClient(HttpClient(MockEngine { handler(it) }), sessionStore, "0.3.0")))
 
     private fun respondingWith(status: HttpStatusCode, body: String = "") =
         repository { respond(body, status, jsonHeaders) }

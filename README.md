@@ -12,7 +12,7 @@ Nodestead talks to a self-hosted server ([nodestead-server](https://github.com/v
 | Module | Purpose |
 |---|---|
 | `composeApp` | App shell for Android and iOS (Compose Multiplatform): theme, navigation, wiring of the modules |
-| `core/network` | Ktor API client for the Nodestead server |
+| `core/network` | Shared HTTP client and call helpers for the Nodestead server API |
 | `androidApp` | Android application entry point |
 | `feature/<name>` | One module per feature (added with the feature) |
 | `build-logic` | Gradle convention plugins |

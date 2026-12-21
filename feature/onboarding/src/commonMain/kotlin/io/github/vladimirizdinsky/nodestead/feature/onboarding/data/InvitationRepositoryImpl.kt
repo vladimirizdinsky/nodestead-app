@@ -1,8 +1,6 @@
 package io.github.vladimirizdinsky.nodestead.feature.onboarding.data
 
 import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
-import io.github.vladimirizdinsky.nodestead.core.network.NodesteadApi
-import io.github.vladimirizdinsky.nodestead.core.network.Redemption
 import io.github.vladimirizdinsky.nodestead.core.network.UnexpectedStatusException
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
@@ -15,7 +13,7 @@ import kotlinx.io.IOException
 
 /** [InvitationRepository] over `POST /api/invitations/{code}/redeem`; a redeemed invitation becomes the session. */
 class InvitationRepositoryImpl(
-    private val api: NodesteadApi,
+    private val api: OnboardingApi,
     private val sessionStore: SessionStore,
 ) : InvitationRepository {
     override suspend fun redeem(link: InvitationLink, name: String): JoinResult =

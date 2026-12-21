@@ -33,17 +33,17 @@
 ## Architecture
 - **Modules** (multi-module, like the previous heater app):
   - `composeApp` – the app shell: theme, navigation, wiring of the modules; the only iOS framework (`ComposeApp`). Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
-  - `core:<name>` – shared infrastructure without UI, e.g. `core:network` (Ktor client, `ApiResult`, API models).
+  - `core:<name>` – shared infrastructure without UI, e.g. `core:network` – only the shared HTTP infrastructure: the configured Ktor client (`ApiClient`: JSON, server address from the session, `X-App-Version` header) and the call helpers (public call, `authenticatedCall` with bearer token and `401` clearing the session, `ApiResult` incl. the `503` maintenance body and network errors). No endpoint paths and no feature DTOs.
   - `feature:<name>` – one module per feature, packages `data` / `domain` / `ui`. A new feature is a new module.
   - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
   - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.feature` for `feature`) – no build configuration copied into module build files. The Android namespace comes from the module path.
 - `androidApp` – thin Android entry point (`NodesteadApplication` starts Koin, `MainActivity` → `App()`).
 - **Layers** in every feature module: **ViewModel → UseCase → Repository**. A ViewModel never sees a repository, an API client or a DTO – **always** through a use case, even when the use case only forwards the call.
   - `domain`: domain models, repository **interfaces**, use cases – no Ktor, no DTOs, no platform code
-  - `data`: repository implementations, DTOs / API models, mappers `dto → domain`
+  - `data`: the feature's API class (e.g. `StatusApi`, `UsersApi` – its endpoints, built on `ApiClient` of `core:network`, provided by the feature's Koin module), its DTOs, repository implementations and mappers `dto → domain`; DTOs never leave `data`
   - `ui`: ViewModel (MVI) + composables
   - **use case**: one per action, even if it only forwards the call; a `fun interface` with `operator fun invoke(...)` (so ViewModel tests can fake it) implemented by a `…UseCaseImpl` class that depends only on repository interfaces (or other use cases); **one use case per file** – the `fun interface` and its `Impl` together in a file named after the use case (e.g. `JoinServerUseCase.kt`), tested in its own `…UseCaseTest`
-  - **ViewModel** depends only on use cases – never on a repository, `NodesteadApi`, `core:network` types or a DTO
+  - **ViewModel** depends only on use cases – never on a repository, an API class, `core:network` types or a DTO
   - repositories and use cases are provided through Koin (each module's own Koin module)
 - **MVI:** every screen has, in `feature:<name>/ui`:
   - one immutable `UiState` (`data class`) exposed as `StateFlow<UiState>`
