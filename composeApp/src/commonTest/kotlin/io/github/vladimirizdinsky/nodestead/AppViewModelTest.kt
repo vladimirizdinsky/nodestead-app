@@ -201,43 +201,43 @@ class AppViewModelTest {
     }
 
     @Test
-    fun adminCanInvite() = runTest {
+    fun adminCanManageUsers() = runTest {
         sessions.value = adminSession
 
         val viewModel = viewModel()
 
-        assertEquals(AppUiState(hasSession = true, canInvite = true), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true, canManageUsers = true), viewModel.state.value)
     }
 
     @Test
-    fun adminOpensAndClosesInvite() = runTest {
+    fun adminOpensAndClosesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
 
-        viewModel.onIntent(AppIntent.OpenInvite)
-        assertEquals(AppScreen.Invite, viewModel.state.value.screen)
+        viewModel.onIntent(AppIntent.OpenUsers)
+        assertEquals(AppScreen.Users, viewModel.state.value.screen)
 
-        viewModel.onIntent(AppIntent.CloseInvite)
+        viewModel.onIntent(AppIntent.CloseUsers)
         assertEquals(AppScreen.Ready, viewModel.state.value.screen)
     }
 
     @Test
-    fun otherRolesCannotOpenInvite() = runTest {
+    fun otherRolesCannotOpenUsers() = runTest {
         listOf("user", "visitor").forEach { role ->
             sessions.value = session.copy(user = session.user.copy(role = role))
             val viewModel = viewModel()
 
-            viewModel.onIntent(AppIntent.OpenInvite)
+            viewModel.onIntent(AppIntent.OpenUsers)
 
             assertEquals(AppUiState(hasSession = true), viewModel.state.value)
         }
     }
 
     @Test
-    fun inviteClosesWhenSessionIsNoLongerAdmin() = runTest {
+    fun usersCloseWhenSessionIsNoLongerAdmin() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
-        viewModel.onIntent(AppIntent.OpenInvite)
+        viewModel.onIntent(AppIntent.OpenUsers)
 
         sessions.value = session
 
@@ -245,10 +245,10 @@ class AppViewModelTest {
     }
 
     @Test
-    fun clearedSessionLeavesInvite() = runTest {
+    fun clearedSessionLeavesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
-        viewModel.onIntent(AppIntent.OpenInvite)
+        viewModel.onIntent(AppIntent.OpenUsers)
 
         sessions.value = null
 
@@ -256,16 +256,16 @@ class AppViewModelTest {
     }
 
     @Test
-    fun confirmedReplacementLeavesInvite() = runTest {
+    fun confirmedReplacementLeavesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
-        viewModel.onIntent(AppIntent.OpenInvite)
+        viewModel.onIntent(AppIntent.OpenUsers)
         viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
 
         viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
         assertEquals(AppScreen.NeedsOnboarding, viewModel.state.value.screen)
 
         viewModel.onIntent(AppIntent.OnboardingCancelled)
-        assertEquals(AppUiState(hasSession = true, canInvite = true), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true, canManageUsers = true), viewModel.state.value)
     }
 }

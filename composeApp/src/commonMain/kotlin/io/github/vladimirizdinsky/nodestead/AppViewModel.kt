@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  * An invite deep link ([AppIntent.DeepLinkOpened]) is handed to onboarding right away without a session; with a
  * session the user is asked first. [AppIntent.ReplaceSessionConfirmed] shows onboarding with the link while the
  * current session stays: a successful join ([AppIntent.OnboardingJoined]) has already saved the new session, and
- * [AppIntent.OnboardingCancelled] returns to the current one. An admin can open [AppScreen.Invite]; other roles never
+ * [AppIntent.OnboardingCancelled] returns to the current one. An admin can open [AppScreen.Users]; other roles never
  * get there. The shell has no one-off events, so there is no `Effect`.
  */
 class AppViewModel(
@@ -45,8 +45,8 @@ class AppViewModel(
             AppIntent.ReplaceSessionDismissed,
             AppIntent.OnboardingJoined,
             AppIntent.OnboardingCancelled,
-            AppIntent.OpenInvite,
-            AppIntent.CloseInvite,
+            AppIntent.OpenUsers,
+            AppIntent.CloseUsers,
             -> _state.update { reduce(it, intent) }
         }
     }
@@ -71,16 +71,16 @@ class AppViewModel(
 internal data class InvitationOpened(val link: String)
 
 /**
- * Reducer: the state for the current [session]; without one there is nothing to replace. The invite screen stays open
+ * Reducer: the state for the current [session]; without one there is nothing to replace. The users screen stays open
  * only for an admin.
  */
 internal fun reduce(state: AppUiState, session: Session?): AppUiState {
-    val canInvite = session?.user?.isAdmin == true
+    val canManageUsers = session?.user?.isAdmin == true
     return state.copy(
         hasSession = session != null,
         isReplacingSession = state.isReplacingSession && session != null,
-        canInvite = canInvite,
-        isInviteOpen = state.isInviteOpen && canInvite,
+        canManageUsers = canManageUsers,
+        isUsersOpen = state.isUsersOpen && canManageUsers,
     )
 }
 
@@ -88,14 +88,14 @@ internal fun reduce(state: AppUiState, session: Session?): AppUiState {
 internal fun reduce(state: AppUiState, opened: InvitationOpened): AppUiState =
     state.copy(invitationToConfirm = opened.link)
 
-/** Reducer: answers to the question, the end of onboarding and the invite screen. */
+/** Reducer: answers to the question, the end of onboarding and the users screen. */
 internal fun reduce(state: AppUiState, intent: AppIntent): AppUiState = when (intent) {
     AppIntent.ReplaceSessionConfirmed ->
-        state.copy(invitationToConfirm = null, isReplacingSession = true, isInviteOpen = false)
+        state.copy(invitationToConfirm = null, isReplacingSession = true, isUsersOpen = false)
     AppIntent.ReplaceSessionDismissed -> state.copy(invitationToConfirm = null)
     AppIntent.OnboardingJoined, AppIntent.OnboardingCancelled -> state.copy(isReplacingSession = false)
-    AppIntent.OpenInvite ->
-        if (state.canInvite && state.screen == AppScreen.Ready) state.copy(isInviteOpen = true) else state
-    AppIntent.CloseInvite -> state.copy(isInviteOpen = false)
+    AppIntent.OpenUsers ->
+        if (state.canManageUsers && state.screen == AppScreen.Ready) state.copy(isUsersOpen = true) else state
+    AppIntent.CloseUsers -> state.copy(isUsersOpen = false)
     is AppIntent.DeepLinkOpened -> state
 }

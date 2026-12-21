@@ -69,3 +69,19 @@ data class Invitation(
 ) {
     override fun toString(): String = "Invitation(code=***, link=***, expiresAt=$expiresAt, userId=$userId)"
 }
+
+/** Body of `GET /api/users` (`UserList` in `openapi.yaml`). */
+@Serializable
+data class UserList(val users: List<UserEntry>)
+
+/**
+ * A user or a pending invitation (`UserEntry` in `openapi.yaml`): [name] is empty and [expiresAt] (ISO 8601
+ * date-time) is set while the invitation is pending; [role] is `admin`, `user` or `visitor`.
+ */
+@Serializable
+data class UserEntry(
+    val id: String,
+    val name: String,
+    val role: String,
+    val expiresAt: String? = null,
+)

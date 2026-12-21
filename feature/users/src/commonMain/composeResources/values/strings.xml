@@ -23,4 +23,16 @@
     <string name="users_error_server_unavailable">The server is under maintenance. Try again later.</string>
     <string name="users_error_server_unreachable">The server cannot be reached. Check your connection.</string>
     <string name="users_error_unexpected">Something went wrong. Try again.</string>
+    <string name="users_list_title">Users</string>
+    <string name="users_list_invitations">Pending invitations</string>
+    <string name="users_list_you">You</string>
+    <string name="users_list_revoke">Revoke</string>
+    <string name="users_list_retry">Try again</string>
+    <string name="users_list_forbidden">Only an admin can manage users.</string>
+    <string name="users_list_add">Add user</string>
+    <string name="users_list_close">Close</string>
+    <string name="users_revoke_title">Revoke access?</string>
+    <string name="users_revoke_member">%1$s will lose access on all their devices.</string>
+    <string name="users_revoke_invitation">The invitation will no longer work.</string>
+    <string name="users_revoke_cancel">Cancel</string>
 </resources>

@@ -5,6 +5,7 @@ import io.github.vladimirizdinsky.nodestead.core.session.SessionStore
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -79,6 +80,26 @@ class NodesteadApi(
             bearerAuth(session.token)
             contentType(ContentType.Application.Json)
             setBody(InvitationRequest(role, validity))
+        }
+    }
+
+    /** `GET /api/users` (admin only) – all users incl. pending invitations. `403` is a [ApiResult.Failure]. */
+    suspend fun listUsers(): ApiResult<UserList> = authenticatedCall { session ->
+        client.get(url(session.serverUrl, "/api/users")) {
+            header(APP_VERSION_HEADER, appVersion)
+            bearerAuth(session.token)
+        }
+    }
+
+    /**
+     * `DELETE /api/users/{id}` (admin only) – revokes the user [id] with all its devices, or a pending invitation.
+     * Error answers (`403`, `404`, `409` for the own account) are [ApiResult.Failure] with an
+     * [UnexpectedStatusException].
+     */
+    suspend fun revokeUser(id: String): ApiResult<Unit> = authenticatedCall { session ->
+        client.delete(url(session.serverUrl, "/api/users/${id.encodeURLPathPart()}")) {
+            header(APP_VERSION_HEADER, appVersion)
+            bearerAuth(session.token)
         }
     }
 
