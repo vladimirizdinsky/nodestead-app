@@ -2,7 +2,7 @@ package io.github.vladimirizdinsky.nodestead.feature.users.domain
 
 import kotlin.time.Instant
 
-/** Role of an invited user. */
+/** Role of a user (also of an invited one). */
 enum class InvitationRole { Admin, User, Visitor }
 
 /** How long an invitation can be redeemed; [DEFAULT] is one hour. */

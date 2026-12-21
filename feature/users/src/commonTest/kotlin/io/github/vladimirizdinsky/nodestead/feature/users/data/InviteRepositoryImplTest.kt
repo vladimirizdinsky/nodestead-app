@@ -124,7 +124,7 @@ class InviteRepositoryImplTest {
     }
 }
 
-private class MemoryStorage : SecureStorage {
+internal class MemoryStorage : SecureStorage {
     private var value: String? = null
 
     override fun read(): String? = value

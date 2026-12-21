@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.vladimirizdinsky.nodestead.composeapp.resources.Res
-import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_invite
+import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_users
 import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_title
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
@@ -29,7 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root of the app: the theme and a switch between the feature routes chosen by [AppViewModel] – onboarding without
- * a session, otherwise the content (or, for an admin, the invite screen) behind the maintenance check. Each route
+ * a session, otherwise the content (or, for an admin, the users screen) behind the maintenance check. Each route
  * wires its own feature; objects come from Koin, started by the entry point with [initKoin]. [deepLinks] are the URIs
  * the platform opened the app with (e.g. `nodestead://invite?link=…`); each one is sent to [AppViewModel] once.
  */
@@ -52,10 +52,10 @@ fun App(deepLinks: Flow<String> = emptyFlow()) {
                     onCancelled = { viewModel.onIntent(AppIntent.OnboardingCancelled) },
                 )
                 AppScreen.Ready -> MaintenanceRoute(modifier) {
-                    Content(state.canInvite, onInvite = { viewModel.onIntent(AppIntent.OpenInvite) }, it)
+                    Content(state.canManageUsers, onOpenUsers = { viewModel.onIntent(AppIntent.OpenUsers) }, it)
                 }
-                AppScreen.Invite -> MaintenanceRoute(modifier) {
-                    UsersRoute(onClose = { viewModel.onIntent(AppIntent.CloseInvite) }, modifier = it)
+                AppScreen.Users -> MaintenanceRoute(modifier) {
+                    UsersRoute(onClose = { viewModel.onIntent(AppIntent.CloseUsers) }, modifier = it)
                 }
             }
             if (state.invitationToConfirm != null) ReplaceSessionDialog(viewModel::onIntent)
@@ -64,7 +64,7 @@ fun App(deepLinks: Flow<String> = emptyFlow()) {
 }
 
 @Composable
-private fun Content(canInvite: Boolean, onInvite: () -> Unit, modifier: Modifier) {
+private fun Content(canManageUsers: Boolean, onOpenUsers: () -> Unit, modifier: Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -75,8 +75,8 @@ private fun Content(canInvite: Boolean, onInvite: () -> Unit, modifier: Modifier
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
         )
-        if (canInvite) {
-            Button(onClick = onInvite) { Text(stringResource(Res.string.app_invite)) }
+        if (canManageUsers) {
+            Button(onClick = onOpenUsers) { Text(stringResource(Res.string.app_users)) }
         }
     }
 }
