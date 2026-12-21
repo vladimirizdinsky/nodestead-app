@@ -5,7 +5,7 @@ import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerSta
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusRepository
 
 /** [ServerStatusRepository] over `GET /api/status` of [StatusApi]. */
-class ServerStatusRepositoryImpl(private val api: StatusApi) : ServerStatusRepository {
+internal class ServerStatusRepositoryImpl(private val api: StatusApi) : ServerStatusRepository {
     override suspend fun getServerState(): Result<ServerState> = when (val result = api.getStatus()) {
         is ApiResult.Success -> Result.success(ServerState.Normal)
         is ApiResult.Maintenance -> Result.success(result.toServerState())

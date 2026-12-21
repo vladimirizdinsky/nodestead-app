@@ -12,7 +12,7 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.io.IOException
 
 /** [InvitationRepository] over `POST /api/invitations/{code}/redeem`; a redeemed invitation becomes the session. */
-class InvitationRepositoryImpl(
+internal class InvitationRepositoryImpl(
     private val api: OnboardingApi,
     private val sessionStore: SessionStore,
 ) : InvitationRepository {

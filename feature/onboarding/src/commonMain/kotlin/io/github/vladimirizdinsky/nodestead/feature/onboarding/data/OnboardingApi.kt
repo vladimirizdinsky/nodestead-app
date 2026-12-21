@@ -10,7 +10,7 @@ import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 
 /** Onboarding endpoints of the Nodestead server API. */
-class OnboardingApi(private val client: ApiClient) {
+internal class OnboardingApi(private val client: ApiClient) {
     /**
      * `POST /api/invitations/{code}/redeem` (public) on [serverUrl] – redeems the invitation [code] for [name] and
      * returns the new device token. Error answers (`400`, `404`, `410`, `429`) are [ApiResult.Failure] with an

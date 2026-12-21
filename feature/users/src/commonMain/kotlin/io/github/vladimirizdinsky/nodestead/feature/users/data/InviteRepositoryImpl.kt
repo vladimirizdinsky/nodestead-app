@@ -12,7 +12,7 @@ import kotlinx.io.IOException
 import kotlin.time.Instant
 
 /** [InviteRepository] over `POST /api/invitations`. */
-class InviteRepositoryImpl(private val api: UsersApi) : InviteRepository {
+internal class InviteRepositoryImpl(private val api: UsersApi) : InviteRepository {
     override suspend fun create(role: InvitationRole, validity: InvitationValidity): CreateInvitationResult =
         when (val result = api.createInvitation(role.apiValue, validity.apiValue)) {
             is ApiResult.Success -> result.value.toCreated()

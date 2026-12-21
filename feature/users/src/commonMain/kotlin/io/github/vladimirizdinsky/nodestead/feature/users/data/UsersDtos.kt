@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  * [validity] one of `15m`, `1h`, `3h`, `6h`, `12h`.
  */
 @Serializable
-data class InvitationRequest(
+internal data class InvitationRequest(
     val role: String,
     val validity: String,
 )
@@ -17,7 +17,7 @@ data class InvitationRequest(
  * `<server URL>/invite/<code>` and [expiresAt] (ISO 8601 date-time). [toString] hides the code and the link.
  */
 @Serializable
-data class Invitation(
+internal data class Invitation(
     val code: String,
     val link: String,
     val expiresAt: String,
@@ -28,14 +28,14 @@ data class Invitation(
 
 /** Body of `GET /api/users` (`UserList` in `openapi.yaml`). */
 @Serializable
-data class UserList(val users: List<UserEntry>)
+internal data class UserList(val users: List<UserEntry>)
 
 /**
  * A user or a pending invitation (`UserEntry` in `openapi.yaml`): [name] is empty and [expiresAt] (ISO 8601
  * date-time) is set while the invitation is pending; [role] is `admin`, `user` or `visitor`.
  */
 @Serializable
-data class UserEntry(
+internal data class UserEntry(
     val id: String,
     val name: String,
     val role: String,

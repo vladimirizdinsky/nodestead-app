@@ -5,7 +5,7 @@ import io.github.vladimirizdinsky.nodestead.core.network.ApiResult
 import io.github.vladimirizdinsky.nodestead.core.network.NoServerException
 
 /** Status endpoint of the Nodestead server API. */
-class StatusApi(private val client: ApiClient) {
+internal class StatusApi(private val client: ApiClient) {
     /**
      * `GET /api/status` – server status and version compatibility (public), from the session's server. Without a
      * session it is a [ApiResult.Failure] with [NoServerException] and nothing is sent.

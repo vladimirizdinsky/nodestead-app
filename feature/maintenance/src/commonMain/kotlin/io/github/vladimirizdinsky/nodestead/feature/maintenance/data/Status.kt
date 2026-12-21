@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Body of `GET /api/status` (`Status` in `openapi.yaml`); [maintenance] is the shared `Maintenance` model. */
 @Serializable
-data class Status(
+internal data class Status(
     val apiVersion: String,
     val minAppVersion: String,
     val latestAppVersion: String,

@@ -13,7 +13,7 @@ import kotlinx.io.IOException
 import kotlin.time.Instant
 
 /** [UsersRepository] over `GET /api/users` and `DELETE /api/users/{id}`. */
-class UsersRepositoryImpl(private val api: UsersApi) : UsersRepository {
+internal class UsersRepositoryImpl(private val api: UsersApi) : UsersRepository {
     override suspend fun list(): LoadUsersResult = when (val result = api.listUsers()) {
         is ApiResult.Success -> {
             val users = result.value.users.map { it.toDomain() }

@@ -10,7 +10,7 @@ import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 
 /** User management endpoints of the Nodestead server API (admin only). */
-class UsersApi(private val client: ApiClient) {
+internal class UsersApi(private val client: ApiClient) {
     /**
      * `POST /api/invitations` (admin only) – creates an invitation for a new user with [role], redeemable for
      * [validity]. Error answers (`400`, `403`) are [ApiResult.Failure] with an [UnexpectedStatusException].
