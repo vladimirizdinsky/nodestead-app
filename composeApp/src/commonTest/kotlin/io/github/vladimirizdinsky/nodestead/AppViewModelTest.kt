@@ -28,6 +28,8 @@ class AppViewModelTest {
     private val deepLink = "nodestead://invite?link=https%3A%2F%2Fhome.example.org%2Finvite%2Fabc"
     private val link = "https://home.example.org/invite/abc"
 
+    private val adminSession = session.copy(user = session.user.copy(role = "admin"))
+
     /** The session as [ObserveSessionUseCase] would report it; tests change it like onboarding / logout would. */
     private val sessions = MutableStateFlow<Session?>(null)
     private val observeSession = ObserveSessionUseCase { sessions }
@@ -196,5 +198,74 @@ class AppViewModelTest {
 
         assertTrue(calls.isEmpty())
         assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun adminCanInvite() = runTest {
+        sessions.value = adminSession
+
+        val viewModel = viewModel()
+
+        assertEquals(AppUiState(hasSession = true, canInvite = true), viewModel.state.value)
+    }
+
+    @Test
+    fun adminOpensAndClosesInvite() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+
+        viewModel.onIntent(AppIntent.OpenInvite)
+        assertEquals(AppScreen.Invite, viewModel.state.value.screen)
+
+        viewModel.onIntent(AppIntent.CloseInvite)
+        assertEquals(AppScreen.Ready, viewModel.state.value.screen)
+    }
+
+    @Test
+    fun otherRolesCannotOpenInvite() = runTest {
+        listOf("user", "visitor").forEach { role ->
+            sessions.value = session.copy(user = session.user.copy(role = role))
+            val viewModel = viewModel()
+
+            viewModel.onIntent(AppIntent.OpenInvite)
+
+            assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+        }
+    }
+
+    @Test
+    fun inviteClosesWhenSessionIsNoLongerAdmin() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.OpenInvite)
+
+        sessions.value = session
+
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun clearedSessionLeavesInvite() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.OpenInvite)
+
+        sessions.value = null
+
+        assertEquals(AppUiState(), viewModel.state.value)
+    }
+
+    @Test
+    fun confirmedReplacementLeavesInvite() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.OpenInvite)
+        viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
+
+        viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
+        assertEquals(AppScreen.NeedsOnboarding, viewModel.state.value.screen)
+
+        viewModel.onIntent(AppIntent.OnboardingCancelled)
+        assertEquals(AppUiState(hasSession = true, canInvite = true), viewModel.state.value)
     }
 }

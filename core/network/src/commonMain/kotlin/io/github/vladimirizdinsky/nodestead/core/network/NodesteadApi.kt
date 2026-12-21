@@ -70,6 +70,19 @@ class NodesteadApi(
     }
 
     /**
+     * `POST /api/invitations` (admin only) – creates an invitation for a new user with [role], redeemable for
+     * [validity]. Error answers (`400`, `403`) are [ApiResult.Failure] with an [UnexpectedStatusException].
+     */
+    suspend fun createInvitation(role: String, validity: String): ApiResult<Invitation> = authenticatedCall { session ->
+        client.post(url(session.serverUrl, "/api/invitations")) {
+            header(APP_VERSION_HEADER, appVersion)
+            bearerAuth(session.token)
+            contentType(ContentType.Application.Json)
+            setBody(InvitationRequest(role, validity))
+        }
+    }
+
+    /**
      * Runs [request] with the current session; without a session it is [ApiResult.Unauthorized] and nothing is
      * sent. A `401` clears the session, unless it was replaced in the meantime (e.g. a new login).
      */

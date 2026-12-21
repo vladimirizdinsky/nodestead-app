@@ -22,3 +22,10 @@ data class SessionUser(
     val name: String,
     val role: String,
 )
+
+/** [SessionUser.role] of an administrator. */
+const val ADMIN_ROLE = "admin"
+
+/** Whether the user is an administrator (may e.g. invite others). */
+val SessionUser.isAdmin: Boolean
+    get() = role == ADMIN_ROLE
