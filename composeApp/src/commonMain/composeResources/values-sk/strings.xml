@@ -2,7 +2,7 @@
     <string name="app_title">Nodestead</string>
     <string name="app_users">Používatelia</string>
     <string name="replace_session_title">Pripojiť sa k inému serveru?</string>
-    <string name="replace_session_text">Aplikácia je už pripojená k serveru. Ak budete pokračovať, súčasné pripojenie sa nahradí, keď sa pripojíte pomocou novej pozvánky.</string>
-    <string name="replace_session_confirm">Použiť pozvánku</string>
+    <string name="replace_session_text">Aplikácia je už pripojená k serveru. Ak budete pokračovať, súčasné pripojenie sa nahradí, keď sa pripojíte pomocou nového odkazu.</string>
+    <string name="replace_session_confirm">Použiť odkaz</string>
     <string name="replace_session_cancel">Ponechať súčasný server</string>
 </resources>

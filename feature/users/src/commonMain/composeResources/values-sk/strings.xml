@@ -24,7 +24,7 @@
     <string name="users_error_server_unreachable">Server je nedostupný. Skontrolujte pripojenie.</string>
     <string name="users_error_unexpected">Niečo sa pokazilo. Skúste to znova.</string>
     <string name="users_list_title">Používatelia</string>
-    <string name="users_list_invitations">Čakajúce pozvánky</string>
+    <string name="users_list_invitations">Čakajú na pripojenie</string>
     <string name="users_list_you">Vy</string>
     <string name="users_list_revoke">Odobrať</string>
     <string name="users_list_retry">Skúsiť znova</string>
@@ -33,6 +33,6 @@
     <string name="users_list_close">Zavrieť</string>
     <string name="users_revoke_title">Odobrať prístup?</string>
     <string name="users_revoke_member">%1$s stratí prístup na všetkých svojich zariadeniach.</string>
-    <string name="users_revoke_invitation">Pozvánku už nebude možné použiť.</string>
+    <string name="users_revoke_invitation">Odkaz už nebude možné použiť.</string>
     <string name="users_revoke_cancel">Zrušiť</string>
 </resources>

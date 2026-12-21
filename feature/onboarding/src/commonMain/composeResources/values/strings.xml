@@ -1,7 +1,7 @@
 <resources>
     <string name="onboarding_title">Welcome to Nodestead</string>
-    <string name="onboarding_intro">Paste or scan the invitation link you received and enter your name.</string>
-    <string name="onboarding_link_label">Invitation link</string>
+    <string name="onboarding_intro">Paste or scan the connection link you received and enter your name.</string>
+    <string name="onboarding_link_label">Connection link</string>
     <string name="onboarding_name_label">Your name</string>
     <string name="onboarding_join">Join</string>
     <string name="onboarding_scan_qr">Scan QR code</string>
@@ -9,10 +9,10 @@
     <string name="onboarding_camera_denied">Camera access is not allowed. Allow it in the system settings, or paste the link instead.</string>
     <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_error_invalid_name">Enter a name of 1–%1$d characters.</string>
-    <string name="onboarding_error_link_malformed">This is not an invitation link (https://&lt;server&gt;/invite/&lt;code&gt;).</string>
+    <string name="onboarding_error_link_malformed">This is not a connection link (https://&lt;server&gt;/invite/&lt;code&gt;).</string>
     <string name="onboarding_error_link_insecure_http">A public server must use https:// – plain http:// is only for local addresses.</string>
-    <string name="onboarding_error_invitation_not_found">This invitation is not valid. It may have expired – ask for a new one.</string>
-    <string name="onboarding_error_invitation_expired">This invitation has expired or was already used – ask for a new one.</string>
+    <string name="onboarding_error_invitation_not_found">This link is not valid. It may have expired – ask for a new one.</string>
+    <string name="onboarding_error_invitation_expired">This link has expired or was already used – ask for a new one.</string>
     <string name="onboarding_error_too_many_attempts">Too many attempts. Please wait a moment and try again.</string>
     <string name="onboarding_error_server_unavailable">The server is in maintenance. Please try again later.</string>
     <string name="onboarding_error_server_unreachable">The server could not be reached. Check the link and your network.</string>
