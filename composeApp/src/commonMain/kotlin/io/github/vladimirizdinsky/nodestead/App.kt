@@ -2,6 +2,7 @@ package io.github.vladimirizdinsky.nodestead
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -37,9 +38,11 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App(deepLinks: Flow<String> = emptyFlow()) {
     NodesteadTheme {
         Scaffold { innerPadding ->
+            // consumed, so a feature applying the keyboard insets (imePadding) does not add the system bars again
             val modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
             val viewModel = koinViewModel<AppViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
             LaunchedEffect(viewModel, deepLinks) {
