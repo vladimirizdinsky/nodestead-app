@@ -7,6 +7,8 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.data.PendingInvit
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationRepository
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.IsLocalServerUseCase
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.IsLocalServerUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
@@ -31,8 +33,9 @@ val onboardingModule = module {
     single<PendingInvitationRepository> { PendingInvitationRepositoryImpl() }
     factory<JoinServerUseCase> { JoinServerUseCaseImpl(get()) }
     factory<CheckInvitationLinkUseCase> { CheckInvitationLinkUseCaseImpl() }
+    factory<IsLocalServerUseCase> { IsLocalServerUseCaseImpl() }
     factory<ParseInviteDeepLinkUseCase> { ParseInviteDeepLinkUseCaseImpl() }
     factory<OpenInvitationUseCase> { OpenInvitationUseCaseImpl(get()) }
     factory<ObserveOpenedInvitationsUseCase> { ObserveOpenedInvitationsUseCaseImpl(get()) }
-    viewModel { OnboardingViewModel(get(), get(), get(), get()) }
+    viewModel { OnboardingViewModel(get(), get(), get(), get(), get()) }
 }

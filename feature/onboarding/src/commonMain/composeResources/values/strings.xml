@@ -7,6 +7,10 @@
     <string name="onboarding_scan_qr">Scan QR code</string>
     <string name="onboarding_scan_cancel">Cancel</string>
     <string name="onboarding_camera_denied">Camera access is not allowed. Allow it in the system settings, or paste the link instead.</string>
+    <string name="onboarding_local_network_denied">Nodestead needs access to devices in your home network to reach the server.</string>
+    <string name="onboarding_local_network_permanently_denied">Nodestead needs access to devices in your home network to reach the server. Allow it in the system settings.</string>
+    <string name="onboarding_local_network_allow">Allow access</string>
+    <string name="onboarding_local_network_open_settings">Open settings</string>
     <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_error_invalid_name">Enter a name of 1–%1$d characters.</string>
     <string name="onboarding_error_link_malformed">This is not a connection link (https://&lt;server&gt;/invite/&lt;code&gt;).</string>
