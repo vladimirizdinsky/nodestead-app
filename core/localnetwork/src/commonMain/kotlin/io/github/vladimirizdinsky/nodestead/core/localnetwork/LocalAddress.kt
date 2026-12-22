@@ -25,12 +25,13 @@ fun isLocalServerUrl(serverUrl: String): Boolean = SERVER_URL.matchEntire(server
 /**
  * Whether a host (IPv6 with or without brackets) is in the home network: IPv4 `10/8`, `172.16/12`, `192.168/16`,
  * `127/8`; IPv6 `::1`, `fd00::/8`, `fe80::/10`; single-label host names (e.g. `localhost`, `raspberrypi`) and names
- * under `.local`, `.home.arpa` or `.lan`.
+ * under `.local`, `.home.arpa` or `.lan`. An empty host is not local.
  */
 fun isLocalHost(host: String): Boolean {
     val name = host.lowercase().removeSurrounding("[", "]")
     val octets = ipv4Octets(name)
     return when {
+        name.isBlank() -> false
         ':' in name -> ipv6Groups(name)?.let(::isPrivateIpv6) ?: false
         octets != null -> isPrivateIpv4(octets)
         IPV4_LIKE.matches(name) -> false

@@ -31,6 +31,11 @@ class LocalAddressTest {
     }
 
     @Test
+    fun emptyHostIsNotLocal() {
+        listOf("", " ", "[]").forEach { assertFalse(isLocalHost(it), "'$it'") }
+    }
+
+    @Test
     fun ipv6WithAndWithoutBracketsIsChecked() {
         listOf("::1", "[::1]", "0:0:0:0:0:0:0:1", "[fd12:3456::1]", "fe80::1", "[febf::1]").forEach {
             assertTrue(isLocalHost(it), it)
