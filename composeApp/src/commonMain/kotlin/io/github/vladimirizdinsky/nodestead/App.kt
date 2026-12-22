@@ -1,36 +1,28 @@
 package io.github.vladimirizdinsky.nodestead
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.vladimirizdinsky.nodestead.composeapp.resources.Res
-import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_users
-import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_title
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
 import io.github.vladimirizdinsky.nodestead.feature.users.ui.UsersRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root of the app: the theme and a switch between the feature routes chosen by [AppViewModel] – onboarding without
- * a session, otherwise the content (or, for an admin, the users screen) behind the maintenance check. Each route
+ * a session, otherwise the tabs (or, for an admin, the users screen over them) behind the maintenance check. Each route
  * wires its own feature; objects come from Koin, started by the entry point with [initKoin]. [deepLinks] are the URIs
  * the platform opened the app with (e.g. `nodestead://invite?link=…`); each one is sent to [AppViewModel] once.
  */
@@ -55,31 +47,25 @@ fun App(deepLinks: Flow<String> = emptyFlow()) {
                     onCancelled = { viewModel.onIntent(AppIntent.OnboardingCancelled) },
                 )
                 AppScreen.Ready -> MaintenanceRoute(modifier) {
-                    Content(state.canManageUsers, onOpenUsers = { viewModel.onIntent(AppIntent.OpenUsers) }, it)
+                    if (state.selectedTab != AppTab.Devices) {
+                        NavigationBackHandler(
+                            state = rememberNavigationEventState(NavigationEventInfo.None),
+                            onBackCompleted = { viewModel.onIntent(AppIntent.BackPressed) },
+                        )
+                    }
+                    // the tabs draw behind the system bars and apply the insets themselves (top bar, bottom bar)
+                    MainScreen(
+                        selectedTab = state.selectedTab,
+                        canManageUsers = state.canManageUsers,
+                        onIntent = viewModel::onIntent,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
                 AppScreen.Users -> MaintenanceRoute(modifier) {
                     UsersRoute(onClose = { viewModel.onIntent(AppIntent.CloseUsers) }, modifier = it)
                 }
             }
             if (state.invitationToConfirm != null) ReplaceSessionDialog(viewModel::onIntent)
-        }
-    }
-}
-
-@Composable
-private fun Content(canManageUsers: Boolean, onOpenUsers: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(Res.string.app_title),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        if (canManageUsers) {
-            Button(onClick = onOpenUsers) { Text(stringResource(Res.string.app_users)) }
         }
     }
 }

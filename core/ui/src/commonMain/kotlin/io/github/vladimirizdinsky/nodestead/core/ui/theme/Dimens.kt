@@ -9,6 +9,7 @@ internal object Dimens {
     val SpacingSmall = 8.dp
     val SpacingMedium = 12.dp
     val SpacingLarge = 16.dp
+    val SpacingExtraLarge = 24.dp
 
     val TopBarHeight = 64.dp
     val TopBarTitleSize = 22.sp
