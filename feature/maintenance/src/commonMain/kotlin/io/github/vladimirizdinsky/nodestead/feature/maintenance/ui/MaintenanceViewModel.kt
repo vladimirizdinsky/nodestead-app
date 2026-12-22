@@ -2,7 +2,9 @@ package io.github.vladimirizdinsky.nodestead.feature.maintenance.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.vladimirizdinsky.nodestead.core.localnetwork.LocalNetworkAccess
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.IsSessionServerLocalUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -27,6 +29,12 @@ val DEFAULT_RETRY_INTERVAL: Duration = 10.seconds
  *   a body → [ServerState.Maintenance], `503` without a body → [ServerState.Unavailable]. Failures (e.g. no
  *   connection) keep the current state, so a failed first check stays [ServerState.Loading] (the app shows its
  *   content) until the next check. A check already running is not duplicated.
+ * - When the session's server is local ([isSessionServerLocal]), [MaintenanceIntent.Check] first emits
+ *   [MaintenanceEffect.CheckLocalNetworkAccess]; the route answers with [MaintenanceIntent.LocalNetworkAccessChecked].
+ *   Granted → the status check runs; missing → the local network explanation is shown instead of the content and no
+ *   status check runs. [MaintenanceIntent.GrantLocalNetworkAccess] then requests the access
+ *   ([MaintenanceEffect.RequestLocalNetworkAccess]) or, when the system no longer shows its dialog, opens the settings
+ *   ([MaintenanceEffect.OpenSettings]); once it is granted the explanation disappears and the check runs again.
  * - [MaintenanceIntent.ReportMaintenance] lets any other API call that got `503` switch to the maintenance state.
  * - While the server is down, the check is retried every [retryInterval] until it answers `200`; then
  *   [MaintenanceEffect.ServerBack] is emitted.
@@ -36,6 +44,7 @@ val DEFAULT_RETRY_INTERVAL: Duration = 10.seconds
  */
 class MaintenanceViewModel(
     private val checkServerStatus: CheckServerStatusUseCase,
+    private val isSessionServerLocal: IsSessionServerLocalUseCase,
     private val retryInterval: Duration = DEFAULT_RETRY_INTERVAL,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MaintenanceUiState())
@@ -49,9 +58,35 @@ class MaintenanceViewModel(
 
     fun onIntent(intent: MaintenanceIntent) {
         when (intent) {
-            MaintenanceIntent.Check -> check()
+            MaintenanceIntent.Check -> checkAccessOrServer()
             is MaintenanceIntent.ReportMaintenance -> handle(Result.success(intent.serverState))
+            is MaintenanceIntent.LocalNetworkAccessChecked -> onAccess(
+                if (intent.isGranted) LocalNetworkAccess.Granted else LocalNetworkAccess.Denied,
+            )
+            MaintenanceIntent.GrantLocalNetworkAccess -> _effects.trySend(
+                if (_state.value.opensSettings) {
+                    MaintenanceEffect.OpenSettings
+                } else {
+                    MaintenanceEffect.RequestLocalNetworkAccess
+                },
+            )
+            is MaintenanceIntent.LocalNetworkAccessResult -> onAccess(intent.access)
         }
+    }
+
+    private fun checkAccessOrServer() {
+        if (isSessionServerLocal()) {
+            _effects.trySend(MaintenanceEffect.CheckLocalNetworkAccess)
+        } else {
+            // a public server needs no access; hides an explanation left over from a previous local server
+            _state.update { reduce(it, LocalNetworkAccess.Granted) }
+            check()
+        }
+    }
+
+    private fun onAccess(access: LocalNetworkAccess) {
+        _state.update { reduce(it, access) }
+        if (!_state.value.needsLocalNetworkAccess) check()
     }
 
     private fun check() {
@@ -88,6 +123,18 @@ class MaintenanceViewModel(
         retryJob = null
     }
 }
+
+/**
+ * Reducer: the next state after the local network [access] became known. A plain "not granted" from a check keeps a
+ * known [LocalNetworkAccess.PermanentlyDenied], so the settings variant stays after returning from the settings.
+ */
+internal fun reduce(state: MaintenanceUiState, access: LocalNetworkAccess): MaintenanceUiState = state.copy(
+    localNetworkAccess = if (access == LocalNetworkAccess.Denied && state.opensSettings) {
+        state.localNetworkAccess
+    } else {
+        access
+    },
+)
 
 /** Reducer: the next state after a status [result]. Failures keep the current state. */
 internal fun reduce(state: MaintenanceUiState, result: Result<ServerState>): MaintenanceUiState =

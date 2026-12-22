@@ -2,4 +2,9 @@
     <string name="maintenance_title">Údržba</string>
     <string name="maintenance_generic_message">Server je nedostupný, skúšame to znova…</string>
     <string name="maintenance_expected_until">Predpokladaný koniec: %1$s</string>
+    <string name="local_network_title">Prístup k domácej sieti</string>
+    <string name="local_network_message">Váš server Nodestead je v domácej sieti. Aby sa k nemu aplikácia dostala, potrebuje prístup k zariadeniam v domácej sieti.</string>
+    <string name="local_network_settings_hint">Povoľte prístup v systémových nastaveniach aplikácie a potom sa vráťte do aplikácie.</string>
+    <string name="local_network_allow">Povoliť prístup</string>
+    <string name="local_network_open_settings">Otvoriť nastavenia</string>
 </resources>

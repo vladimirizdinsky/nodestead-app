@@ -2,4 +2,9 @@
     <string name="maintenance_title">Maintenance</string>
     <string name="maintenance_generic_message">Server is unavailable, retrying…</string>
     <string name="maintenance_expected_until">Expected until %1$s</string>
+    <string name="local_network_title">Access to the home network</string>
+    <string name="local_network_message">Your Nodestead server is in your home network. To reach it, the app needs access to devices in the home network.</string>
+    <string name="local_network_settings_hint">Allow the access in the system settings of the app, then return to the app.</string>
+    <string name="local_network_allow">Allow access</string>
+    <string name="local_network_open_settings">Open settings</string>
 </resources>
