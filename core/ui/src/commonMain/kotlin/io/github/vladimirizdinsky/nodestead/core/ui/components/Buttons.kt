@@ -32,8 +32,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The main action of a screen: filled with the primary color, 52 dp high, fully rounded, 16 sp medium text and an
- * optional decorative [leadingIcon]. While [loading] it shows a small spinner instead of the icon and ignores clicks;
- * it keeps its colors so the spinner stays visible.
+ * optional decorative 22 dp [leadingIcon] with a 10 dp gap. While [loading] it shows a small spinner instead of the
+ * icon and ignores clicks; it keeps its colors so the spinner stays visible.
  */
 @Composable
 fun PrimaryButton(
@@ -80,8 +80,8 @@ fun TonalButton(
 }
 
 /**
- * An outlined button of the same size as [PrimaryButton]. With [destructive] the border and text use the error color
- * (e.g. logging out).
+ * An outlined button of the same size as [PrimaryButton]. With [destructive] the text and the icon use the error color
+ * (e.g. logging out); the border stays the outline color.
  */
 @Composable
 fun NodesteadOutlinedButton(
@@ -94,11 +94,7 @@ fun NodesteadOutlinedButton(
     leadingIcon: Painter? = null,
 ) {
     val contentColor = if (destructive) MaterialTheme.colorScheme.error else NodesteadTheme.colors.primaryText
-    val borderColor = when {
-        !enabled -> NodesteadTheme.colors.disabledButton
-        destructive -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.outline
-    }
+    val borderColor = if (enabled) MaterialTheme.colorScheme.outline else NodesteadTheme.colors.disabledButton
     OutlinedButton(
         onClick = { if (!loading) onClick() },
         modifier = modifier.heightIn(min = Dimens.ButtonHeight),
@@ -133,7 +129,7 @@ private fun ButtonContent(text: String, loading: Boolean, leadingIcon: Painter?)
         )
         leadingIcon != null -> Icon(leadingIcon, contentDescription = null, Modifier.size(Dimens.ButtonIconSize))
     }
-    if (loading || leadingIcon != null) Spacer(Modifier.width(Dimens.SpacingSmall))
+    if (loading || leadingIcon != null) Spacer(Modifier.width(Dimens.ButtonIconGap))
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,

@@ -19,16 +19,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.vladimirizdinsky.nodestead.core.ui.theme.Dimens
 
 /**
- * The action area at the bottom of a screen: a divider and below it the [content] (usually a [PrimaryButton]).
- * It stays above the navigation bar and the keyboard: it applies these insets itself, so its parent must not apply
- * them again (no `navigationBarsPadding` / `imePadding` around it).
+ * The action area at the bottom of a screen, in the screen's background color: a divider and below it the [content]
+ * (usually a [PrimaryButton]). It stays above the navigation bar and the keyboard: it applies these insets itself,
+ * so its parent must not apply them again (no `navigationBarsPadding` / `imePadding` around it).
  */
 @Composable
 fun BottomActionArea(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
             HorizontalDivider(thickness = Dimens.BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
             Column(

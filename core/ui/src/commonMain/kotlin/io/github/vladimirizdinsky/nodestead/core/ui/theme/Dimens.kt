@@ -19,7 +19,8 @@ internal object Dimens {
 
     val ButtonHeight = 52.dp
     val ButtonTextSize = 16.sp
-    val ButtonIconSize = 18.dp
+    val ButtonIconSize = 22.dp
+    val ButtonIconGap = 10.dp
     val ButtonSpinnerSize = 18.dp
     val ButtonSpinnerStroke = 2.dp
 
@@ -27,8 +28,4 @@ internal object Dimens {
 
     val TextFieldHeight = 52.dp
     val TextFieldRadius = 8.dp
-
-    val DialogRadius = 28.dp
-    val DialogTitleSize = 24.sp
-    val DialogPadding = 24.dp
 }
