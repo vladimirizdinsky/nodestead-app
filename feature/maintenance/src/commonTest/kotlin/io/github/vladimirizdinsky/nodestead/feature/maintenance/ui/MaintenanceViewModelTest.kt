@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.vladimirizdinsky.nodestead.core.localnetwork.LocalNetworkAccess
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -77,8 +80,13 @@ class MaintenanceViewModelTest {
         }
     }
 
-    private fun viewModel(checkServerStatus: CheckServerStatusUseCase): MaintenanceViewModel {
-        val factory = viewModelFactory { initializer { MaintenanceViewModel(checkServerStatus, retryInterval) } }
+    private fun viewModel(
+        checkServerStatus: CheckServerStatusUseCase,
+        isLocal: () -> Boolean = { false },
+    ): MaintenanceViewModel {
+        val factory = viewModelFactory {
+            initializer { MaintenanceViewModel(checkServerStatus, { isLocal() }, retryInterval) }
+        }
         return ViewModelProvider.create(viewModelStore, factory)[MaintenanceViewModel::class]
     }
 
@@ -270,5 +278,138 @@ class MaintenanceViewModelTest {
         advanceTimeBy(retryInterval * 10)
         runCurrent()
         assertEquals(2, check.calls)
+    }
+
+    @Test
+    fun publicServerDoesNotCheckTheLocalNetworkAccess() = runViewModelTest {
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check, isLocal = { false })
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(MaintenanceIntent.Check)
+        runCurrent()
+
+        assertEquals(emptyList(), effects)
+        assertEquals(1, check.calls)
+        assertEquals(normalState, viewModel.state.value)
+    }
+
+    @Test
+    fun localServerChecksTheLocalNetworkAccessBeforeTheServer() = runViewModelTest {
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check, isLocal = { true })
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(MaintenanceIntent.Check)
+        runCurrent()
+
+        assertEquals(listOf<MaintenanceEffect>(MaintenanceEffect.CheckLocalNetworkAccess), effects)
+        assertEquals(0, check.calls)
+
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = true))
+        runCurrent()
+
+        assertEquals(1, check.calls)
+        assertEquals(normalState, viewModel.state.value)
+        assertFalse(viewModel.state.value.needsLocalNetworkAccess)
+    }
+
+    @Test
+    fun localServerWithMissingAccessShowsTheExplanationInsteadOfTheContent() = runViewModelTest {
+        val check = FakeCheckServerStatus(listOf(offline))
+        val viewModel = viewModel(check, isLocal = { true })
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(MaintenanceIntent.Check)
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = false))
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertTrue(state.needsLocalNetworkAccess)
+        assertFalse(state.opensSettings)
+        assertEquals(MaintenanceUiState(localNetworkAccess = LocalNetworkAccess.Denied), state)
+        assertEquals(0, check.calls)
+
+        viewModel.onIntent(MaintenanceIntent.GrantLocalNetworkAccess)
+        runCurrent()
+        assertEquals(
+            listOf(MaintenanceEffect.CheckLocalNetworkAccess, MaintenanceEffect.RequestLocalNetworkAccess),
+            effects,
+        )
+    }
+
+    @Test
+    fun grantedAccessHidesTheExplanationAndChecksTheServerAgain() = runViewModelTest {
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check, isLocal = { true })
+        viewModel.onIntent(MaintenanceIntent.Check)
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = false))
+        runCurrent()
+
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessResult(LocalNetworkAccess.Granted))
+        runCurrent()
+
+        assertFalse(viewModel.state.value.needsLocalNetworkAccess)
+        assertEquals(normalState, viewModel.state.value)
+        assertEquals(1, check.calls)
+    }
+
+    @Test
+    fun permanentlyDeniedAccessOpensTheSettings() = runViewModelTest {
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(ok)), isLocal = { true })
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = false))
+
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessResult(LocalNetworkAccess.PermanentlyDenied))
+        viewModel.onIntent(MaintenanceIntent.GrantLocalNetworkAccess)
+        runCurrent()
+
+        assertTrue(viewModel.state.value.needsLocalNetworkAccess)
+        assertTrue(viewModel.state.value.opensSettings)
+        assertEquals(listOf<MaintenanceEffect>(MaintenanceEffect.OpenSettings), effects)
+    }
+
+    @Test
+    fun returningFromTheSettingsWithoutAccessKeepsTheSettingsVariant() = runViewModelTest {
+        val viewModel = viewModel(FakeCheckServerStatus(listOf(ok)), isLocal = { true })
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessResult(LocalNetworkAccess.PermanentlyDenied))
+
+        viewModel.onIntent(MaintenanceIntent.Check)
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = false))
+        runCurrent()
+
+        assertTrue(viewModel.state.value.opensSettings)
+    }
+
+    @Test
+    fun returningFromTheSettingsWithAccessHidesTheExplanationAndChecksTheServer() = runViewModelTest {
+        val check = FakeCheckServerStatus(listOf(maintenance))
+        val viewModel = viewModel(check, isLocal = { true })
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessResult(LocalNetworkAccess.PermanentlyDenied))
+
+        viewModel.onIntent(MaintenanceIntent.Check)
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = true))
+        runCurrent()
+
+        assertFalse(viewModel.state.value.needsLocalNetworkAccess)
+        assertEquals(upgradingState, viewModel.state.value)
+        assertEquals(1, check.calls)
+    }
+
+    @Test
+    fun switchingToAPublicServerHidesTheExplanation() = runViewModelTest {
+        var local = true
+        val check = FakeCheckServerStatus(listOf(ok))
+        val viewModel = viewModel(check, isLocal = { local })
+        viewModel.onIntent(MaintenanceIntent.LocalNetworkAccessChecked(isGranted = false))
+        runCurrent()
+        assertEquals(0, check.calls)
+
+        local = false
+        viewModel.onIntent(MaintenanceIntent.Check)
+        runCurrent()
+
+        assertEquals(normalState, viewModel.state.value)
+        assertEquals(1, check.calls)
     }
 }

@@ -5,6 +5,7 @@ import io.github.vladimirizdinsky.nodestead.core.session.SecureStorage
 import io.github.vladimirizdinsky.nodestead.core.session.sessionModule
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.data.StatusApi
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.CheckServerStatusUseCase
+import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.IsSessionServerLocalUseCase
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerStatusRepository
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceViewModel
 import org.koin.dsl.koinApplication
@@ -23,6 +24,7 @@ class MaintenanceModuleTest {
                 assertNotNull(get<StatusApi>())
                 assertNotNull(get<ServerStatusRepository>())
                 assertNotNull(get<CheckServerStatusUseCase>())
+                assertNotNull(get<IsSessionServerLocalUseCase>())
                 assertNotNull(get<MaintenanceViewModel>())
             }
         } finally {
