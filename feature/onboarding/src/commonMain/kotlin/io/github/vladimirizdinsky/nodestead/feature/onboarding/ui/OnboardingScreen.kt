@@ -32,6 +32,10 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboard
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_intro
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_join
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_link_label
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_local_network_allow
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_local_network_denied
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_local_network_open_settings
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_local_network_permanently_denied
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_name_label
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_scan_cancel
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboarding_scan_qr
@@ -100,8 +104,9 @@ fun OnboardingScreen(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
                 textAlign = TextAlign.Center,
             )
         }
+        LocalNetworkAccessSection(state.localNetworkAccess, onIntent)
         Button(onClick = { onIntent(OnboardingIntent.Join) }, enabled = state.canJoin) {
-            if (state.isJoining) {
+            if (state.isJoining || state.localNetworkAccess == LocalNetworkAccessStatus.Requesting) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -149,6 +154,40 @@ private fun QrScanSection(state: OnboardingUiState, onIntent: (OnboardingIntent)
     }
 }
 
+/**
+ * Explains a denied local network access: "Allow access" asks again (a new join), after a permanent denial the button
+ * opens the app's system settings.
+ */
+@Composable
+private fun LocalNetworkAccessSection(status: LocalNetworkAccessStatus, onIntent: (OnboardingIntent) -> Unit) {
+    val permanently = when (status) {
+        LocalNetworkAccessStatus.Denied -> false
+        LocalNetworkAccessStatus.PermanentlyDenied -> true
+        LocalNetworkAccessStatus.None, LocalNetworkAccessStatus.Requesting -> return
+    }
+    Text(
+        stringResource(
+            if (permanently) {
+                Res.string.onboarding_local_network_permanently_denied
+            } else {
+                Res.string.onboarding_local_network_denied
+            },
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+    )
+    if (permanently) {
+        OutlinedButton(onClick = { onIntent(OnboardingIntent.OpenLocalNetworkSettings) }) {
+            Text(stringResource(Res.string.onboarding_local_network_open_settings))
+        }
+    } else {
+        OutlinedButton(onClick = { onIntent(OnboardingIntent.Join) }) {
+            Text(stringResource(Res.string.onboarding_local_network_allow))
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun OnboardingScreenPreview() {
@@ -159,6 +198,21 @@ private fun OnboardingScreenPreview() {
                 name = "Alex",
                 error = JoinResult.InvitationExpired,
                 canCancel = true,
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun OnboardingScreenLocalNetworkDeniedPreview() {
+    MaterialTheme {
+        OnboardingScreen(
+            OnboardingUiState(
+                link = "http://192.168.1.20:8080/invite/abc",
+                name = "Alex",
+                localNetworkAccess = LocalNetworkAccessStatus.PermanentlyDenied,
             ),
             onIntent = {},
         )

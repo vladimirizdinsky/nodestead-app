@@ -2,9 +2,11 @@ package io.github.vladimirizdinsky.nodestead.feature.onboarding.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.vladimirizdinsky.nodestead.core.localnetwork.LocalNetworkAccess
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.IsLocalServerUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
@@ -22,6 +24,11 @@ import kotlinx.coroutines.launch
  * last error; a scanned text is checked by [checkInvitationLink] and fills in the link only when it is valid.
  * [OnboardingIntent.Join] runs [joinServer] once at a time; a successful join clears the form and, when it replaced a
  * session, emits [OnboardingEffect.Joined].
+ * A link to a local server ([isLocalServer]) first emits [OnboardingEffect.CheckLocalNetworkAccess]; the join
+ * starts when the route reports [OnboardingIntent.LocalNetworkAccessResult] with [LocalNetworkAccess.Granted] – also
+ * when the access is granted later in the system settings and the route reports it on return (no new tap needed).
+ * A denial keeps the form and shows [LocalNetworkAccessStatus.Denied] or [LocalNetworkAccessStatus.PermanentlyDenied];
+ * editing a field drops the waiting join.
  * An invitation opened from outside (a deep link, [observeOpenedInvitations]) is filled in like a pasted link.
  * While a session exists ([observeSession]), [OnboardingIntent.Cancel] clears the form and emits
  * [OnboardingEffect.Cancelled]; the session is replaced only by a successful join.
@@ -29,6 +36,7 @@ import kotlinx.coroutines.launch
 class OnboardingViewModel(
     private val joinServer: JoinServerUseCase,
     private val checkInvitationLink: CheckInvitationLinkUseCase,
+    private val isLocalServer: IsLocalServerUseCase,
     observeOpenedInvitations: ObserveOpenedInvitationsUseCase,
     observeSession: ObserveSessionUseCase,
 ) : ViewModel() {
@@ -55,6 +63,8 @@ class OnboardingViewModel(
         when (intent) {
             OnboardingIntent.Join -> join()
             OnboardingIntent.Cancel -> cancel()
+            is OnboardingIntent.LocalNetworkAccessResult -> onLocalNetworkAccess(intent.access)
+            OnboardingIntent.OpenLocalNetworkSettings -> openLocalNetworkSettings()
             is OnboardingIntent.QrCodeScanned -> {
                 val error = checkInvitationLink(intent.text)
                 _state.update { reduceScan(it, intent.text, error) }
@@ -78,6 +88,31 @@ class OnboardingViewModel(
     private fun join() {
         val current = _state.value
         if (!current.canJoin) return
+        if (isLocalServer(current.link)) {
+            _state.update { reduceLocalNetworkAccessRequested(it) }
+            _effects.trySend(OnboardingEffect.CheckLocalNetworkAccess)
+        } else {
+            startJoin(current)
+        }
+    }
+
+    /** A result without a waiting join (e.g. after the form was edited or cancelled) is ignored. */
+    private fun onLocalNetworkAccess(access: LocalNetworkAccess) {
+        val current = _state.value
+        if (current.isJoining || current.localNetworkAccess == LocalNetworkAccessStatus.None) return
+        if (access == LocalNetworkAccess.Granted) {
+            startJoin(current)
+        } else {
+            _state.update { reduce(it, OnboardingIntent.LocalNetworkAccessResult(access)) }
+        }
+    }
+
+    private fun openLocalNetworkSettings() {
+        if (_state.value.localNetworkAccess != LocalNetworkAccessStatus.PermanentlyDenied) return
+        _effects.trySend(OnboardingEffect.OpenLocalNetworkSettings)
+    }
+
+    private fun startJoin(current: OnboardingUiState) {
         _state.update { reduce(it, OnboardingIntent.Join) }
         viewModelScope.launch {
             val result = joinServer(current.link, current.name)
@@ -89,29 +124,52 @@ class OnboardingViewModel(
     }
 }
 
-/** State after [intent] (input changes, scanner, start of a join). */
+/** State after [intent] (input changes, scanner, start of a join, denied local network access). */
 internal fun reduce(state: OnboardingUiState, intent: OnboardingIntent): OnboardingUiState = when (intent) {
-    is OnboardingIntent.LinkChanged -> state.copy(link = intent.link, error = null)
-    is OnboardingIntent.NameChanged -> state.copy(name = intent.name, error = null)
-    OnboardingIntent.Join -> state.copy(isJoining = true, isScanning = false, error = null)
+    is OnboardingIntent.LinkChanged ->
+        state.copy(link = intent.link, error = null, localNetworkAccess = LocalNetworkAccessStatus.None)
+    is OnboardingIntent.NameChanged ->
+        state.copy(name = intent.name, error = null, localNetworkAccess = LocalNetworkAccessStatus.None)
+    OnboardingIntent.Join -> state.copy(
+        isJoining = true,
+        isScanning = false,
+        error = null,
+        localNetworkAccess = LocalNetworkAccessStatus.None,
+    )
     OnboardingIntent.Cancel -> OnboardingUiState(canCancel = state.canCancel)
     OnboardingIntent.ScanQrCode ->
         if (state.isJoining) state else state.copy(isScanning = true, isCameraDenied = false, error = null)
     OnboardingIntent.CancelScan -> state.copy(isScanning = false)
     OnboardingIntent.CameraPermissionDenied -> state.copy(isScanning = false, isCameraDenied = true)
-    // needs the result of the link check, see reduceScan
-    is OnboardingIntent.QrCodeScanned -> state
+    is OnboardingIntent.LocalNetworkAccessResult -> state.copy(localNetworkAccess = intent.access.toStatus())
+    // needs the result of the link check, see reduceScan; opening the settings changes no state
+    is OnboardingIntent.QrCodeScanned, OnboardingIntent.OpenLocalNetworkSettings -> state
+}
+
+/** State after "Join" for a local server: the join waits while the route checks or requests the access. */
+internal fun reduceLocalNetworkAccessRequested(state: OnboardingUiState): OnboardingUiState =
+    state.copy(isScanning = false, error = null, localNetworkAccess = LocalNetworkAccessStatus.Requesting)
+
+private fun LocalNetworkAccess.toStatus(): LocalNetworkAccessStatus = when (this) {
+    LocalNetworkAccess.Granted -> LocalNetworkAccessStatus.None
+    LocalNetworkAccess.Denied -> LocalNetworkAccessStatus.Denied
+    LocalNetworkAccess.PermanentlyDenied -> LocalNetworkAccessStatus.PermanentlyDenied
 }
 
 /**
  * State after the scanner read [text] with the link check result [error]: an invitation link fills in the link,
  * anything else shows the parser error. Results arriving after the scanner was closed (the camera may report the same
- * code several times) are ignored.
+ * code several times) are ignored. A new link drops a join waiting for the local network access, like an edit.
  */
 internal fun reduceScan(state: OnboardingUiState, text: String, error: InvitationLinkError?): OnboardingUiState {
     if (!state.isScanning) return state
     return if (error == null) {
-        state.copy(link = text.trim(), isScanning = false, error = null)
+        state.copy(
+            link = text.trim(),
+            isScanning = false,
+            error = null,
+            localNetworkAccess = LocalNetworkAccessStatus.None,
+        )
     } else {
         state.copy(isScanning = false, error = JoinResult.InvalidLink(error))
     }

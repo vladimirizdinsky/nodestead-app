@@ -7,6 +7,10 @@
     <string name="onboarding_scan_qr">Naskenovať QR kód</string>
     <string name="onboarding_scan_cancel">Zrušiť</string>
     <string name="onboarding_camera_denied">Prístup ku kamere nie je povolený. Povoľte ho v systémových nastaveniach alebo odkaz vložte.</string>
+    <string name="onboarding_local_network_denied">Nodestead potrebuje prístup k zariadeniam vo vašej domácej sieti, aby sa spojil so serverom.</string>
+    <string name="onboarding_local_network_permanently_denied">Nodestead potrebuje prístup k zariadeniam vo vašej domácej sieti, aby sa spojil so serverom. Povoľte ho v systémových nastaveniach.</string>
+    <string name="onboarding_local_network_allow">Povoliť prístup</string>
+    <string name="onboarding_local_network_open_settings">Otvoriť nastavenia</string>
     <string name="onboarding_cancel">Zrušiť</string>
     <string name="onboarding_error_invalid_name">Zadajte meno s dĺžkou 1–%1$d znakov.</string>
     <string name="onboarding_error_link_malformed">Toto nie je odkaz na pripojenie (https://&lt;server&gt;/invite/&lt;kód&gt;).</string>

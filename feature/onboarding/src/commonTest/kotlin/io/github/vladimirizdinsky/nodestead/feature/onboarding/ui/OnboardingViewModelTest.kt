@@ -1,10 +1,12 @@
 package io.github.vladimirizdinsky.nodestead.feature.onboarding.ui
 
+import io.github.vladimirizdinsky.nodestead.core.localnetwork.LocalNetworkAccess
 import io.github.vladimirizdinsky.nodestead.core.session.ObserveSessionUseCase
 import io.github.vladimirizdinsky.nodestead.core.session.Session
 import io.github.vladimirizdinsky.nodestead.core.session.SessionUser
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.CheckInvitationLinkUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.InvitationLinkError
+import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.IsLocalServerUseCaseImpl
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinServerUseCase
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.ObserveOpenedInvitationsUseCase
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -32,6 +35,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest {
     private val link = "https://home.example.org/invite/abc"
+    private val localLink = "http://192.168.1.20:8080/invite/abc"
     private val calls = mutableListOf<Pair<String, String>>()
 
     /** Invitations opened from outside (deep links), as [ObserveOpenedInvitationsUseCase] would deliver them. */
@@ -61,14 +65,24 @@ class OnboardingViewModelTest {
             result()
         },
         CheckInvitationLinkUseCaseImpl(),
+        IsLocalServerUseCaseImpl(),
         ObserveOpenedInvitationsUseCase { opened.receiveAsFlow() },
         ObserveSessionUseCase { sessions },
     )
 
-    private fun OnboardingViewModel.fillIn(name: String = "Alex") {
+    private fun OnboardingViewModel.fillIn(name: String = "Alex", link: String = this@OnboardingViewModelTest.link) {
         onIntent(OnboardingIntent.LinkChanged(link))
         onIntent(OnboardingIntent.NameChanged(name))
     }
+
+    private fun TestScope.effectsOf(viewModel: OnboardingViewModel): List<OnboardingEffect> {
+        val effects = mutableListOf<OnboardingEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }
+        return effects
+    }
+
+    private fun OnboardingViewModel.accessResult(access: LocalNetworkAccess) =
+        onIntent(OnboardingIntent.LocalNetworkAccessResult(access))
 
     @Test
     fun joinNeedsLinkAndName() {
@@ -334,5 +348,159 @@ class OnboardingViewModelTest {
 
         assertTrue(viewModel.state.value.isJoining)
         assertEquals(link, viewModel.state.value.link)
+    }
+
+    @Test
+    fun localServerRequestsLocalNetworkAccessBeforeJoining() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.fillIn(link = localLink)
+
+        viewModel.onIntent(OnboardingIntent.Join)
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        assertEquals(listOf<OnboardingEffect>(OnboardingEffect.CheckLocalNetworkAccess), effects)
+        assertTrue(calls.isEmpty())
+        assertEquals(LocalNetworkAccessStatus.Requesting, viewModel.state.value.localNetworkAccess)
+        assertFalse(viewModel.state.value.canJoin)
+    }
+
+    @Test
+    fun grantedLocalNetworkAccessJoins() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+
+        assertEquals(listOf(localLink to "Alex"), calls)
+        assertEquals(OnboardingUiState(), viewModel.state.value)
+    }
+
+    @Test
+    fun deniedLocalNetworkAccessIsExplainedAndKeepsTheForm() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.accessResult(LocalNetworkAccess.Denied)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(
+            OnboardingUiState(link = localLink, name = "Alex", localNetworkAccess = LocalNetworkAccessStatus.Denied),
+            viewModel.state.value,
+        )
+        // "Allow access" asks again; opening the settings is only for a permanent denial
+        viewModel.onIntent(OnboardingIntent.OpenLocalNetworkSettings)
+        viewModel.onIntent(OnboardingIntent.Join)
+        assertEquals(List(2) { OnboardingEffect.CheckLocalNetworkAccess }, effects)
+        assertEquals(LocalNetworkAccessStatus.Requesting, viewModel.state.value.localNetworkAccess)
+    }
+
+    @Test
+    fun permanentlyDeniedLocalNetworkAccessOpensTheSettings() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.accessResult(LocalNetworkAccess.PermanentlyDenied)
+        viewModel.onIntent(OnboardingIntent.OpenLocalNetworkSettings)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(
+            OnboardingUiState(
+                link = localLink,
+                name = "Alex",
+                localNetworkAccess = LocalNetworkAccessStatus.PermanentlyDenied,
+            ),
+            viewModel.state.value,
+        )
+        assertEquals(
+            listOf(OnboardingEffect.CheckLocalNetworkAccess, OnboardingEffect.OpenLocalNetworkSettings),
+            effects,
+        )
+    }
+
+    @Test
+    fun accessGrantedInTheSettingsContinuesTheJoin() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+        viewModel.accessResult(LocalNetworkAccess.PermanentlyDenied)
+
+        // the route reports it on ON_RESUME after returning from the settings
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+
+        assertEquals(listOf(localLink to "Alex"), calls)
+    }
+
+    @Test
+    fun editingTheFormDropsTheWaitingJoin() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+        viewModel.accessResult(LocalNetworkAccess.Denied)
+
+        viewModel.onIntent(OnboardingIntent.NameChanged("Sam"))
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(LocalNetworkAccessStatus.None, viewModel.state.value.localNetworkAccess)
+    }
+
+    @Test
+    fun accessResultWithoutJoinIsIgnored() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+        viewModel.accessResult(LocalNetworkAccess.Denied)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(OnboardingUiState(link = localLink, name = "Alex"), viewModel.state.value)
+    }
+
+    @Test
+    fun publicHttpsServerJoinsWithoutLocalNetworkAccess() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.fillIn()
+
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        assertEquals(listOf(link to "Alex"), calls)
+        assertTrue(effects.isEmpty())
+    }
+
+    @Test
+    fun scannedLinkDropsTheWaitingJoin() {
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+        viewModel.accessResult(LocalNetworkAccess.Denied)
+
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned(link))
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
+    }
+
+    @Test
+    fun accessGrantedAfterCancelDoesNotJoin() {
+        sessions.value = session
+        val viewModel = viewModel { JoinResult.Joined }
+        viewModel.fillIn(link = localLink)
+        viewModel.onIntent(OnboardingIntent.Join)
+
+        viewModel.onIntent(OnboardingIntent.Cancel)
+        viewModel.accessResult(LocalNetworkAccess.Granted)
+
+        assertTrue(calls.isEmpty())
+        assertEquals(OnboardingUiState(canCancel = true), viewModel.state.value)
     }
 }
