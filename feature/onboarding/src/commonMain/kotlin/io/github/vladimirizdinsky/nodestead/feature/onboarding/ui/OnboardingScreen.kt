@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.MAX_NAME_LENGTH
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.Res
@@ -214,7 +215,7 @@ private fun LocalNetworkAccessSection(status: LocalNetworkAccessStatus, onIntent
 @Preview
 @Composable
 private fun OnboardingScreenPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         OnboardingScreen(
             OnboardingUiState(
                 link = "https://home.example/invite/abc",
@@ -230,7 +231,7 @@ private fun OnboardingScreenPreview() {
 @Preview
 @Composable
 private fun OnboardingScreenLocalNetworkDeniedPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         OnboardingScreen(
             OnboardingUiState(
                 link = "http://192.168.1.20:8080/invite/abc",

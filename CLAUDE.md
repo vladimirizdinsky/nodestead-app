@@ -32,11 +32,12 @@
 
 ## Architecture
 - **Modules** (multi-module, like the previous heater app):
-  - `composeApp` – the app shell: theme, navigation, wiring of the modules; the only iOS framework (`ComposeApp`). Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
-  - `core:<name>` – shared infrastructure without UI, e.g. `core:network` – only the shared HTTP infrastructure: the configured Ktor client (`ApiClient`: JSON, server address from the session, `X-App-Version` header) and the call helpers (public call, `authenticatedCall` with bearer token and `401` clearing the session, `ApiResult` incl. the `503` maintenance body and network errors). No endpoint paths and no feature DTOs.
+  - `composeApp` – the app shell: applies the theme (from `core:ui`), navigation, wiring of the modules; the only iOS framework (`ComposeApp`). Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
+  - `core:ui` – the look of the app: the theme (`NodesteadTheme`: palette, typography, shapes, extra colors in `NodesteadTheme.colors`) and the shared components. The only `core` module with visible UI; it depends on no feature module.
+  - `core:<name>` – other shared infrastructure without UI, e.g. `core:network` – only the shared HTTP infrastructure: the configured Ktor client (`ApiClient`: JSON, server address from the session, `X-App-Version` header) and the call helpers (public call, `authenticatedCall` with bearer token and `401` clearing the session, `ApiResult` incl. the `503` maintenance body and network errors). No endpoint paths and no feature DTOs.
   - `feature:<name>` – one module per feature, packages `data` / `domain` / `ui`. A new feature is a new module.
   - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
-  - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.feature` for `feature`) – no build configuration copied into module build files. The Android namespace comes from the module path.
+  - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.ui` for `core:ui`, `nodestead.kmp.feature` for `feature` – it also adds `core:ui`) – no build configuration copied into module build files. The Android namespace comes from the module path.
 - `androidApp` – thin Android entry point (`NodesteadApplication` starts Koin, `MainActivity` → `App()`).
 - **Layers** in every feature module: **ViewModel → UseCase → Repository**. A ViewModel never sees a repository, an API client or a DTO – **always** through a use case, even when the use case only forwards the call.
   - `domain`: domain models, repository **interfaces**, use cases – no Ktor, no DTOs, no platform code
@@ -67,19 +68,20 @@
 - Routes and the app shell collect state with `collectAsStateWithLifecycle()`, never `collectAsState()`. `lifecycle-runtime-compose` comes from the Compose convention plugins (`nodestead.kmp.feature`, `nodestead.kmp.compose`).
 - Composables never `koinInject` services, stores or clients (e.g. `SessionStore`); they get data only through a ViewModel → use case.
 - **Koin:** objects are created only through Koin. Each module provides its own Koin module (e.g. `networkModule` in `core:network`, `maintenanceModule` in `feature:<name>/di`); `composeApp` collects them (`appModules`) and the entry points start Koin once per process (`initKoin`). A Koin test checks that all modules resolve. No `remember { SomeService(...) }` for services / clients in composables; `App.kt` contains no object wiring.
-- `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
+- `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.ui`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
 - Versions of libraries and tools live only in `gradle/libs.versions.toml`.
 - The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
 - Package: `io.github.vladimirizdinsky.nodestead`.
 
 ## Code style
 - **Constants in SCREAMING_SNAKE_CASE**: `const val`, and top-level / `object` `val`s holding a fixed value (strings, numbers, URLs, durations; also `expect` / `actual` vals that are constants per platform), e.g. `DEVELOPMENT_SERVER_URL`, `APP_VERSION_HEADER`. detekt enforces this only for `const val` (`TopLevelPropertyNaming.constantPattern`); the rest is checked in review.
-- **Design tokens** in `ui/theme` (colors, dimensions, shapes) are **PascalCase**, e.g. `Primary40`.
+- **Design tokens** in `core:ui` `ui/theme` (colors, dimensions, shapes) are **PascalCase**, e.g. `Primary40`.
 - Everything else (including configured instances such as `apiJson`) is normal **camelCase**.
 
 ## UI rules
-- All colors come from `ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme`. **No hardcoded colors** anywhere else.
-- Typography and shapes are defined in `ui/theme/Theme.kt`.
+- All colors come from `core/ui/src/commonMain/kotlin/…/core/ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme` and, for colors without a Material role (top bar, primary text, avatar, input border, disabled button), `NodesteadTheme.colors`. **No hardcoded colors** anywhere else, no dynamic color.
+- Typography and shapes are defined in `core:ui` `ui/theme/Theme.kt`. Previews wrap their content in `NodesteadTheme`.
+- Shared components (buttons, cards, top bar, …) come from `core:ui`; feature modules do not define their own variants.
 - **No user-visible strings in code** – only Compose resources, always in `values` (en) and `values-sk` (sk): `src/commonMain/composeResources/values{,-sk}/strings.xml` of the module, used with `stringResource(Res.string.…)`; formatted texts use arguments (`%1$s`), plurals where needed. Mapping of errors / states to texts stays in the `ui` layer; `domain` and `data` contain no user-visible texts. Previews may keep sample *data* (fictional names). `StringResourcesTest` in `build-logic` checks that both files have the same keys.
 - User-visible texts never mention invitations: an admin *adds a user*, the new user *connects with a link / QR code*. Invitations are only a technical detail (API, code names, the `/invite/` URL path). `StringResourcesTest` checks that no text in `values` / `values-sk` contains "invit" or "pozv".
 

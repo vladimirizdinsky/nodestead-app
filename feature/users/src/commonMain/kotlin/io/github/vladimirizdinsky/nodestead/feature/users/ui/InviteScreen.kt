@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import io.github.alexzhirkevich.qrose.options.QrBrush
 import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.CreatedInvitation
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.InvitationRole
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.InvitationValidity
@@ -177,7 +178,7 @@ private fun QrCode(link: String) {
 @Preview
 @Composable
 private fun InviteScreenFormPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         InviteScreen(InviteUiState(role = InvitationRole.Visitor), onIntent = {})
     }
 }
@@ -185,7 +186,7 @@ private fun InviteScreenFormPreview() {
 @Preview
 @Composable
 private fun InviteScreenResultPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         InviteScreen(
             InviteUiState(
                 invitation = CreatedInvitation(

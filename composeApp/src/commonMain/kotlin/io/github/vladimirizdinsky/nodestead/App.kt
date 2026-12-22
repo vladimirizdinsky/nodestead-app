@@ -19,10 +19,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.vladimirizdinsky.nodestead.composeapp.resources.Res
 import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_users
 import io.github.vladimirizdinsky.nodestead.composeapp.resources.app_title
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.ui.MaintenanceRoute
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.ui.OnboardingRoute
 import io.github.vladimirizdinsky.nodestead.feature.users.ui.UsersRoute
-import io.github.vladimirizdinsky.nodestead.ui.theme.NodesteadTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.stringResource

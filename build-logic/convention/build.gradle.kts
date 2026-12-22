@@ -33,6 +33,10 @@ gradlePlugin {
             id = "nodestead.kmp.library"
             implementationClass = "KmpLibraryConventionPlugin"
         }
+        register("kmpUi") {
+            id = "nodestead.kmp.ui"
+            implementationClass = "KmpUiConventionPlugin"
+        }
         register("kmpFeature") {
             id = "nodestead.kmp.feature"
             implementationClass = "KmpFeatureConventionPlugin"

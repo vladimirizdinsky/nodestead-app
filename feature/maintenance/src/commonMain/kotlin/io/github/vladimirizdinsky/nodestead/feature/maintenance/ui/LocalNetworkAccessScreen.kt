@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.vladimirizdinsky.nodestead.core.localnetwork.LocalNetworkAccess
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.local_network_allow
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.local_network_message
@@ -61,7 +62,7 @@ fun LocalNetworkAccessScreen(
 @Preview
 @Composable
 private fun LocalNetworkAccessScreenPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         LocalNetworkAccessScreen(MaintenanceUiState(localNetworkAccess = LocalNetworkAccess.Denied), onIntent = {})
     }
 }
@@ -69,7 +70,7 @@ private fun LocalNetworkAccessScreenPreview() {
 @Preview
 @Composable
 private fun LocalNetworkAccessScreenSettingsPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         LocalNetworkAccessScreen(
             MaintenanceUiState(localNetworkAccess = LocalNetworkAccess.PermanentlyDenied),
             onIntent = {},

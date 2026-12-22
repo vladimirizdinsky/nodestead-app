@@ -5,7 +5,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * Feature module (`:feature:<name>`): a Kotlin Multiplatform library with Compose Multiplatform UI.
- * Same targets as [KmpLibraryConventionPlugin]. Every feature owns its API DTOs in `data`, so the plugin also applies
+ * Same targets as [KmpLibraryConventionPlugin]. Every feature gets `:core:ui` (theme and shared components) in
+ * `commonMain`. Every feature owns its API DTOs in `data`, so the plugin also applies
  * kotlinx.serialization and adds `kotlinx-serialization-json` to `commonMain`.
  */
 class KmpFeatureConventionPlugin : Plugin<Project> {
@@ -13,6 +14,15 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
         configureKmpTargets()
         applyCompose()
         applySerialization()
+        applyCoreUi()
+    }
+}
+
+private fun Project.applyCoreUi() {
+    extensions.configure<KotlinMultiplatformExtension> {
+        sourceSets.getByName("commonMain").dependencies {
+            implementation(project(":core:ui"))
+        }
     }
 }
 
