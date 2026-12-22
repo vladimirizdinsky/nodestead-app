@@ -7,14 +7,16 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  * Feature module (`:feature:<name>`): a Kotlin Multiplatform library with Compose Multiplatform UI.
  * Same targets as [KmpLibraryConventionPlugin]. Every feature gets `:core:ui` (theme and shared components) in
  * `commonMain`. Every feature owns its API DTOs in `data`, so the plugin also applies
- * kotlinx.serialization and adds `kotlinx-serialization-json` to `commonMain`.
+ * kotlinx.serialization and adds `kotlinx-serialization-json` to `commonMain`. Its screens have screenshot tests
+ * ([configureScreenshotTests]).
  */
 class KmpFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
-        configureKmpTargets()
+        configureKmpTargets(includeAndroidResourcesInHostTests = true)
         applyCompose()
         applySerialization()
         applyCoreUi()
+        configureScreenshotTests()
     }
 }
 
