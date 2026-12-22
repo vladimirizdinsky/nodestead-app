@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Možnosti</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column">
+
+<header style="background: var(--bar); color: var(--on-bar); height: 64px; flex-shrink: 0; display: flex; align-items: center; padding: 0 16px; box-sizing: border-box">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">Možnosti</h1>
+</header>
+
+<main style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 16px; box-sizing: border-box">
+
+<section aria-label="Účet" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 16px; box-sizing: border-box; display: flex; align-items: center; gap: 16px">
+<div aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: var(--pc); color: var(--on-pc); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500">J</div>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 18px; line-height: 24px; font-weight: 500">Jano</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">Správca</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Server nodestead.local:8080</span>
+</div>
+</section>
+
+<section aria-labelledby="sec-access" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="sec-access" style="margin: 0; padding: 0 4px 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--primary-text)">Prístup</h2>
+<div style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column">
+<a href="users.html" style="display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 16px; box-sizing: border-box; text-decoration: none; color: var(--text)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="stroke: var(--text2)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5"></path></svg>
+<span style="flex-grow: 1; display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px">Používatelia</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">Kto má prístup, pridanie a odobratie</span>
+</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--icon)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</div>
+</section>
+
+<section aria-labelledby="sec-app" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="sec-app" style="margin: 0; padding: 0 4px 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--primary-text)">Aplikácia</h2>
+<div style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 16px; box-sizing: border-box">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="stroke: var(--text2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5M12 7.8v.2"></path></svg>
+<span style="display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px">Verzia</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">1.0 (1)</span>
+</span>
+</div>
+<div style="height: 1px; background: var(--outline-var); margin: 0 16px"></div>
+<a href="https://github.com/vladimirizdinsky/nodestead-app" style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: var(--text)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="stroke: var(--text2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"></path></svg>
+<span style="flex-grow: 1; display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px">Zdrojový kód</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">github.com/vladimirizdinsky/nodestead-app</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="stroke: var(--icon)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+</a>
+</div>
+</section>
+
+<button type="button" onClick="{{onLogout}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; margin-top: 8px; border: 1px solid var(--outline); border-radius: 26px; background: transparent; color: var(--error); font-size: 16px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path><path d="M10 8l-4 4 4 4M6 12h10"></path></svg>
+<span>Odhlásiť sa</span>
+</button>
+
+</main>
+
+<nav aria-label="Hlavná navigácia" style="height: 80px; flex-shrink: 0; background: var(--nav); border-top: 1px solid var(--outline-var); box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 0 8px; box-sizing: border-box">
+<button type="button" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text2); padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M4 12h7M11 4v5M15 12v8M15 12h5"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Pôdorys</span>
+</button>
+<a href="devices.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text2)">
+<span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="11" rx="2"></rect><path d="M7 17v2M17 17v2M7 9.5v4M10.3 9.5v4M13.7 9.5v4M17 9.5v4"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Zariadenia</span>
+</a>
+<button type="button" aria-current="page" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text); padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 16px; background: var(--pc); display: flex; align-items: center; justify-content: center; color: var(--on-pc)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600">Možnosti</span>
+</button>
+</nav>
+
+<sc-if value="{{confirming}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(34, 26, 22, 0.4); display: flex; justify-content: center; align-items: center; padding: 24px; box-sizing: border-box">
+<div role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-text" style="width: 312px; background: var(--dialog); border-radius: 28px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h2 id="logout-title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 400">Odhlásiť sa?</h2>
+<p id="logout-text" style="margin: 0; font-size: 14px; line-height: 20px; color: var(--text2)">Tento telefón stratí prístup k domácnosti. Na nové prihlásenie budeš potrebovať nový QR kód.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{onCancel}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 20px; background: none; color: var(--primary-text); font-size: 14px; font-weight: 500">Zrušiť</button>
+<button type="button" onClick="{{onCancel}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 20px; background: none; color: var(--error); font-size: 14px; font-weight: 500">Odhlásiť</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+  constructor(props) {
+    super(props);
+    this.state = { confirming: false };
+  }
+
+  renderVals0() {
+    return {
+      confirming: this.state.confirming,
+      onLogout: () => this.setState({ confirming: true }),
+      onCancel: () => this.setState({ confirming: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

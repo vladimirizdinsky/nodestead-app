@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Zoznam zariadení</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+@keyframes hc-spin{to{transform:rotate(360deg)}}
+.hc-spin{animation:hc-spin 0.9s linear infinite;transform-origin:50% 50%}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="width: 390px; height: 1000px; box-sizing: border-box; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column; overflow: hidden">
+
+<header style="background: var(--bar); color: var(--on-bar); height: 64px; flex-shrink: 0; display: flex; align-items: center; padding: 0 16px; box-sizing: border-box">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; color: var(--on-bar)">Zariadenia</h1>
+</header>
+
+<main style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 16px; box-sizing: border-box">
+<sc-for list="{{devices}}" as="d" hint-placeholder-count="6">
+<div style="{{d.cardStyle}}">
+
+<div style="width: 64px; height: 64px; flex-shrink: 0; align-self: center; display: flex; align-items: center; justify-content: center">
+<img src="{{d.image}}" alt="" style="{{d.imageStyle}}">
+</div>
+
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 8px; height: 24px">
+<span style="{{d.nameStyle}}">{{d.name}}</span>
+<sc-if value="{{d.showOnDot}}" hint-placeholder-val="{{ true }}">
+<svg width="12" height="12" viewBox="0 0 12 12" role="img" aria-label="Zapnuté"><circle cx="6" cy="6" r="5" style="fill: var(--on)"></circle></svg>
+</sc-if>
+<sc-if value="{{d.showOffDot}}" hint-placeholder-val="{{ false }}">
+<svg width="12" height="12" viewBox="0 0 12 12" role="img" aria-label="Vypnuté"><circle cx="6" cy="6" r="4.25" fill="none" style="stroke: var(--off)" stroke-width="2.5"></circle></svg>
+</sc-if>
+<span style="flex-grow: 1"></span>
+<sc-if value="{{d.fault}}" hint-placeholder-val="{{ false }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Porucha"><path d="M12 4 2.5 20h19z"></path><path d="M12 10v4.5"></path><path d="M12 17.3v.2"></path></svg>
+</sc-if>
+</div>
+<div style="{{d.subtitleStyle}}">{{d.subtitle}}</div>
+
+<sc-if value="{{d.online}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap">
+<sc-if value="{{d.showHeat}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{d.onHeat}}" aria-label="{{d.heatAria}}" style="{{d.heatChipStyle}}">
+<sc-if value="{{d.heatPending}}" hint-placeholder-val="{{ false }}">
+<svg class="hc-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"></path></svg>
+</sc-if>
+<sc-if value="{{d.heatIdle}}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 24 24" style="{{d.heatIconStyle}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.2 4.5 4.8 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.7 2.3-4.6.2 1.5.9 2.4 1.9 2.9.4-2.8-.4-5.3.3-7.8z"></path></svg>
+</sc-if>
+<span>{{d.targetLabel}}</span>
+</button>
+</sc-if>
+<sc-if value="{{d.showFan}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{d.onFan}}" aria-label="{{d.fanAria}}" style="{{d.fanChipStyle}}">
+<sc-if value="{{d.fanPending}}" hint-placeholder-val="{{ false }}">
+<svg class="hc-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"></path></svg>
+</sc-if>
+<sc-if value="{{d.fanIdle}}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="{{d.fanIconStyle}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"></circle><path d="M12 10.4c-.3-3.4.6-6.4 3-6.4 2 0 2.6 2.4 1 4.2-1 1.1-2.4 1.8-4 2.2z"></path><path transform="rotate(120 12 12)" d="M12 10.4c-.3-3.4.6-6.4 3-6.4 2 0 2.6 2.4 1 4.2-1 1.1-2.4 1.8-4 2.2z"></path><path transform="rotate(240 12 12)" d="M12 10.4c-.3-3.4.6-6.4 3-6.4 2 0 2.6 2.4 1 4.2-1 1.1-2.4 1.8-4 2.2z"></path></svg>
+</sc-if>
+<span>{{d.fanLabel}}</span>
+</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+</div>
+</sc-for>
+</main>
+
+<nav aria-label="Hlavná navigácia" style="height: 80px; flex-shrink: 0; background: var(--nav); border-top: 1px solid var(--outline-var); box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 0 8px; box-sizing: border-box">
+<button type="button" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text2); padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M4 12h7M11 4v5M15 12v8M15 12h5"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Pôdorys</span>
+</button>
+<button type="button" aria-current="page" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text); padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 16px; background: var(--pc); display: flex; align-items: center; justify-content: center; color: var(--on-pc)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="11" rx="2"></rect><path d="M7 17v2M17 17v2M7 9.5v4M10.3 9.5v4M13.7 9.5v4M17 9.5v4"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 600">Zariadenia</span>
+</button>
+<button type="button" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text2); padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Možnosti</span>
+</button>
+</nav>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+  constructor(props) {
+    super(props);
+    this.state = {
+      devices: [
+        { id: 'living', name: 'Obývačka', image: '../images/tower.png', fanDevice: true, online: true, power: true, mode: 'heat', current: 21.5, target: 22, fanSpeed: 4, fault: false, pending: null },
+        { id: 'bedroom', name: 'Spálňa', image: '../images/panel.png', fanDevice: false, online: true, power: true, mode: 'high', current: 19.0, target: 21, fault: false, pending: 'heat' },
+        { id: 'kitchen', name: 'Kuchyňa', image: '../images/convector.png', fanDevice: false, online: true, power: true, mode: 'comfort', current: 22.5, target: 22, fault: false, pending: null },
+        { id: 'bathroom', name: 'Kúpeľňa', image: '../images/panel.png', fanDevice: false, online: true, power: false, mode: 'low', current: 18.0, target: 24, fault: false, pending: null },
+        { id: 'hall', name: 'Predsieň', image: '../images/picture.png', fanDevice: false, online: true, power: true, mode: 'schedule', current: 20.0, target: 20, fault: true, pending: null },
+        { id: 'kids', name: 'Detská izba', image: '../images/panel.png', fanDevice: false, online: false, power: false, mode: 'high', current: 0, target: 21, fault: false, pending: null }
+      ]
+    };
+  }
+
+  update(id, change, pending) {
+    this.setState((s) => ({
+      devices: s.devices.map((d) => (d.id === id ? Object.assign({}, d, change, { pending: pending }) : d))
+    }));
+    setTimeout(() => {
+      this.setState((s) => ({
+        devices: s.devices.map((d) => (d.id === id ? Object.assign({}, d, { pending: null }) : d))
+      }));
+    }, 1200);
+  }
+
+  tapHeat(d) {
+    if (!d.fanDevice) {
+      this.update(d.id, { power: !d.power }, 'heat');
+    } else if (!d.power) {
+      this.update(d.id, { power: true, mode: 'heat' }, 'heat');
+    } else {
+      this.update(d.id, { mode: d.mode === 'fan' ? 'heat' : 'fan' }, 'heat');
+    }
+  }
+
+  tapFan(d) {
+    this.update(d.id, { power: !d.power }, 'fan');
+  }
+
+  renderVals0() {
+    const MODES = { heat: 'Kúrenie', fan: 'Ventilátor', high: 'Vysoký výkon', low: 'Nízky výkon', comfort: 'Komfort', schedule: 'Program' };
+    const NON_HEATING = ['fan', 'noHeat'];
+    const temp = (t) => t.toFixed(1).replace('.', ',') + ' °C';
+    const chip = 'height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 10px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; ';
+    const heatOn = chip + 'background: var(--heat); border: 1px solid var(--heat); color: var(--on-heat)';
+    const fanOn = chip + 'background: var(--pc); border: 1px solid var(--pc); color: var(--on-pc)';
+    const chipOff = chip + 'background: transparent; border: 1px solid var(--outline); color: var(--text2)';
+
+    const devices = this.state.devices.map((d) => {
+      const heating = d.online && d.power && NON_HEATING.indexOf(d.mode) < 0;
+      const fanRunning = d.online && d.power;
+      const subtitle = !d.online ? 'Nedostupné' : temp(d.current) + ' · ' + (d.power ? MODES[d.mode] : 'Vypnuté');
+      return {
+        name: d.name,
+        image: d.image,
+        imageStyle: 'width: 64px; height: 64px; object-fit: contain' + (d.online ? '' : '; filter: grayscale(1)'),
+        online: d.online,
+        fault: d.online && d.fault,
+        isFanDevice: d.fanDevice,
+        isPanel: !d.fanDevice,
+        showOnDot: d.online && d.power,
+        showOffDot: d.online && !d.power,
+        subtitle: subtitle,
+        cardStyle: 'display: flex; gap: 14px; padding: 14px 16px 14px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--outline-var); box-sizing: border-box; cursor: ' + (d.online ? 'pointer' : 'default') + (d.online ? '' : '; opacity: 0.5; filter: grayscale(1)'),
+        nameStyle: 'font-size: 16px; line-height: 24px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (d.online ? 'var(--text)' : 'var(--offline)'),
+        subtitleStyle: 'font-size: 14px; line-height: 20px; color: ' + (d.online ? 'var(--text2)' : 'var(--offline)'),
+        showHeat: true,
+        heatChipStyle: heating ? heatOn : chipOff,
+        heatIconColor: heating ? '#F26B1D' : 'var(--icon)',
+        heatIconFill: heating ? '#FFB27A' : 'none',
+        heatIconStyle: 'fill: ' + (heating ? '#FFB27A' : 'none') + '; stroke: ' + (heating ? '#F26B1D' : 'var(--icon)'),
+        heatPending: d.pending === 'heat',
+        heatIdle: d.pending !== 'heat',
+        targetLabel: d.target + ' °C',
+        heatAria: (heating ? 'Vypnúť kúrenie' : 'Zapnúť kúrenie') + ', cieľová teplota ' + d.target + ' °C',
+        onHeat: () => this.tapHeat(d),
+        showFan: d.fanDevice,
+        fanChipStyle: fanRunning ? fanOn : chipOff,
+        fanIconColor: fanRunning ? 'var(--fan-icon)' : 'var(--icon)',
+        fanIconStyle: 'stroke: ' + (fanRunning ? 'var(--fan-icon)' : 'var(--icon)'),
+        fanPending: d.pending === 'fan',
+        fanIdle: d.pending !== 'fan',
+        fanLabel: String(d.fanSpeed),
+        fanAria: (fanRunning ? 'Vypnúť zariadenie' : 'Zapnúť zariadenie') + ', rýchlosť ventilátora ' + d.fanSpeed,
+        onFan: () => this.tapFan(d)
+      };
+    });
+    return { devices: devices };
+  }
+}
+</script>
+</body>
+</html>
