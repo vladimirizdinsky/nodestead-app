@@ -84,7 +84,7 @@ fun NodesteadTextField(
                     style = MaterialTheme.typography.labelMedium,
                     color = supportColor,
                 )
-                Box(Modifier.heightIn(min = Dimens.TextFieldHeight), propagateMinConstraints = true) {
+                Box(Modifier.fillMaxWidth().heightIn(min = Dimens.TextFieldHeight), propagateMinConstraints = true) {
                     OutlinedTextFieldDefaults.DecorationBox(
                         value = value,
                         innerTextField = innerTextField,
