@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Onboarding (MVI): the user pastes or scans the invitation link, enters a name and joins. Editing a field clears the
- * last error; a scanned text is checked by [checkInvitationLink] and fills in the link only when it is valid.
+ * last error; a scanned text is checked by [checkInvitationLink] and fills in the link only when it is valid, then
+ * [OnboardingEffect.FocusName] moves the focus to the name field (the join still needs "Connect").
  * [OnboardingIntent.Join] runs [joinServer] once at a time; a successful join clears the form and, when it replaced a
  * session, emits [OnboardingEffect.Joined].
  * A link to a local server ([isLocalServer]) first emits [OnboardingEffect.CheckLocalNetworkAccess]; the join
@@ -65,10 +66,7 @@ class OnboardingViewModel(
             OnboardingIntent.Cancel -> cancel()
             is OnboardingIntent.LocalNetworkAccessResult -> onLocalNetworkAccess(intent.access)
             OnboardingIntent.OpenLocalNetworkSettings -> openLocalNetworkSettings()
-            is OnboardingIntent.QrCodeScanned -> {
-                val error = checkInvitationLink(intent.text)
-                _state.update { reduceScan(it, intent.text, error) }
-            }
+            is OnboardingIntent.QrCodeScanned -> onScanned(intent.text)
             is OnboardingIntent.LinkChanged,
             is OnboardingIntent.NameChanged,
             OnboardingIntent.ScanQrCode,
@@ -76,6 +74,14 @@ class OnboardingViewModel(
             OnboardingIntent.CameraPermissionDenied,
             -> _state.update { reduce(it, intent) }
         }
+    }
+
+    /** A scanned invitation link only fills in the link (nothing is sent) and moves the focus to the name field. */
+    private fun onScanned(text: String) {
+        val wasScanning = _state.value.isScanning
+        val error = checkInvitationLink(text)
+        _state.update { reduceScan(it, text, error) }
+        if (wasScanning && error == null) _effects.trySend(OnboardingEffect.FocusName)
     }
 
     private fun cancel() {

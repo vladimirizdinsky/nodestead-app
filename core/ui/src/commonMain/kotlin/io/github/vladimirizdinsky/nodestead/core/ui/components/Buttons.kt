@@ -81,7 +81,8 @@ fun TonalButton(
 
 /**
  * An outlined button of the same size as [PrimaryButton]. With [destructive] the text and the icon use the error color
- * (e.g. logging out); the border stays the outline color.
+ * (e.g. logging out); the border stays the outline color. [color], when set, replaces the color of the text, the icon
+ * and the enabled border, e.g. the text color of a colored card the button sits on.
  */
 @Composable
 fun NodesteadOutlinedButton(
@@ -92,9 +93,14 @@ fun NodesteadOutlinedButton(
     loading: Boolean = false,
     destructive: Boolean = false,
     leadingIcon: Painter? = null,
+    color: Color? = null,
 ) {
-    val contentColor = if (destructive) MaterialTheme.colorScheme.error else NodesteadTheme.colors.primaryText
-    val borderColor = if (enabled) MaterialTheme.colorScheme.outline else NodesteadTheme.colors.disabledButton
+    val contentColor = color
+        ?: if (destructive) MaterialTheme.colorScheme.error else NodesteadTheme.colors.primaryText
+    val borderColor = when {
+        !enabled -> NodesteadTheme.colors.disabledButton
+        else -> color ?: MaterialTheme.colorScheme.outline
+    }
     OutlinedButton(
         onClick = { if (!loading) onClick() },
         modifier = modifier.heightIn(min = Dimens.ButtonHeight),
@@ -150,5 +156,6 @@ private fun ButtonsPreview() {
         TonalButton("Back", {}, modifier, leadingIcon = painterResource(Res.drawable.ic_arrow_back))
         NodesteadOutlinedButton("Cancel", {}, modifier)
         NodesteadOutlinedButton("Log out", {}, modifier, destructive = true)
+        NodesteadOutlinedButton("Open settings", {}, modifier, color = MaterialTheme.colorScheme.onErrorContainer)
     }
 }

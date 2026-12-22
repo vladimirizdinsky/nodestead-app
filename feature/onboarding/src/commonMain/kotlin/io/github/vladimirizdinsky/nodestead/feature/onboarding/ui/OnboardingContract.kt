@@ -91,4 +91,7 @@ sealed interface OnboardingEffect {
 
     /** Open the app's system settings so the user can allow the local network access. */
     data object OpenLocalNetworkSettings : OnboardingEffect
+
+    /** A scanned link was filled in: focus the name field (and open the keyboard). */
+    data object FocusName : OnboardingEffect
 }
