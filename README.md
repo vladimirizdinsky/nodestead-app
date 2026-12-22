@@ -13,6 +13,7 @@ Nodestead talks to a self-hosted server ([nodestead-server](https://github.com/v
 |---|---|
 | `composeApp` | App shell for Android and iOS (Compose Multiplatform): theme, navigation, wiring of the modules |
 | `core/localnetwork` | Local (home network) address rule and the Android local network permission helper |
+| `core/ui` | Theme (Nodestead palette, typography, shapes) and shared UI components |
 | `core/network` | Shared HTTP client and call helpers for the Nodestead server API |
 | `androidApp` | Android application entry point |
 | `feature/<name>` | One module per feature (added with the feature) |

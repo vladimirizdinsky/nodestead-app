@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.InvitationRole
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.ManagedUser
 import io.github.vladimirizdinsky.nodestead.feature.users.domain.UsersError
@@ -174,7 +175,7 @@ private fun RevokeDialog(user: ManagedUser, state: UsersUiState, onIntent: (User
 @Preview
 @Composable
 private fun UsersScreenPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         UsersScreen(
             UsersUiState(
                 users = listOf(

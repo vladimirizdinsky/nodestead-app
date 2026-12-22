@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.domain.ServerState
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.maintenance.resources.maintenance_expected_until
@@ -46,7 +47,7 @@ fun MaintenanceScreen(state: MaintenanceUiState, modifier: Modifier = Modifier) 
 @Preview
 @Composable
 private fun MaintenanceScreenPreview() {
-    MaterialTheme {
+    NodesteadTheme {
         MaintenanceScreen(
             MaintenanceUiState(
                 ServerState.Maintenance(message = "Upgrading the server", until = "2026-01-01T12:00:00Z"),

@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.network)
             implementation(projects.core.session)
+            implementation(projects.core.ui)
             implementation(projects.feature.maintenance)
             implementation(projects.feature.onboarding)
             implementation(projects.feature.users)

@@ -8,6 +8,11 @@ class NamespaceTest {
     }
 
     @Test
+    fun coreUiNamespace() {
+        assertEquals("io.github.vladimirizdinsky.nodestead.core.ui", namespaceFor(":core:ui"))
+    }
+
+    @Test
     fun dashesAreRemoved() {
         assertEquals("io.github.vladimirizdinsky.nodestead.feature.devicelist", namespaceFor(":feature:device-list"))
     }
