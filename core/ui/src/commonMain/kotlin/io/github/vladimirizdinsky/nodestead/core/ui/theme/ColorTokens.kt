@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
  * Change the palette here – no color may be hardcoded anywhere else. Screens use the roles of
  * `MaterialTheme.colorScheme` and [NodesteadTheme.colors], never these tokens directly.
  */
-object ColorTokens {
+internal object ColorTokens {
     // Light
     val BackgroundLight = Color(0xFFF6F6FB)
     val SurfaceLight = Color(0xFFFFFFFF)
