@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/vladimirizdinsky/nodestead-app/compare/v0.2.0...v0.3.0) (2026-12-22)
+
+
+### Features
+
+* add core:localnetwork module (local address rule, local network permission) ([#95](https://github.com/vladimirizdinsky/nodestead-app/issues/95)) ([f7d461f](https://github.com/vladimirizdinsky/nodestead-app/commit/f7d461ff7076f7bf6adb728338a1d26f2fbcaecc))
+
+
+### Bug Fixes
+
+* explain missing local network access with a saved session ([#97](https://github.com/vladimirizdinsky/nodestead-app/issues/97)) ([b25adfa](https://github.com/vladimirizdinsky/nodestead-app/commit/b25adfa7f115bad760a7d7fdc6897057cfece437))
+* request local network access when joining a local server ([#98](https://github.com/vladimirizdinsky/nodestead-app/issues/98)) ([2978b0e](https://github.com/vladimirizdinsky/nodestead-app/commit/2978b0ea671bd778b1c8547fb058e66c2a8dc883))
+
 ## [0.2.0](https://github.com/vladimirizdinsky/nodestead-app/compare/v0.1.1...v0.2.0) (2026-12-22)
 
 
