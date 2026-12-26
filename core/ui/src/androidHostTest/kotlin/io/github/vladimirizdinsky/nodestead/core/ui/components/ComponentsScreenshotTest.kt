@@ -70,7 +70,11 @@ class ComponentsScreenshotTest : ScreenshotTest() {
         }
     }
 
-    /** The buttons do not fit next to each other, so they are stacked (the confirming one on top). */
+    /**
+     * The buttons do not fit next to each other, so they are stacked (the confirming one on top). Robolectric lets the
+     * dialog window grow to the full screen width (a device measures it at about 320 dp first), so the button texts
+     * are long enough to stack even at that width, and the dialog is wider here than in the app.
+     */
     @Test
     fun dialogWithStackedButtons() = captureScreenshots("components_dialog_stacked", withDialogs = true) {
         DialogBackground {
@@ -89,6 +93,7 @@ class ComponentsScreenshotTest : ScreenshotTest() {
 private const val BUTTONS_HEIGHT_DP = 880
 private const val TEXT_FIELDS_HEIGHT_DP = 520
 private const val TEXT_FIELDS_LARGE_FONT_HEIGHT_DP = 720
+private val AVATAR_LARGE_SIZE = 52.dp
 
 @Composable
 private fun Buttons() = Themed {
@@ -133,9 +138,10 @@ private fun TextFields() = Themed {
 @Composable
 private fun Layout() = Themed {
     Column(Modifier.fillMaxSize()) {
+        // both variants of the top bar, with and without back, separated by a small gap
         NodesteadTopBar(title = "Kúrenie v obývačke", onBack = {})
         Spacer(Modifier.height(Dimens.SpacingSmall))
-        NodesteadTopBar(title = "Používatelia")
+        NodesteadTopBar(title = "Domácnosť")
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -161,8 +167,6 @@ private fun Layout() = Themed {
     }
 }
 
-private val AVATAR_LARGE_SIZE = 52.dp
-
 @Composable
 private fun UserRow(name: String, role: String) {
     Row(
@@ -182,7 +186,10 @@ private fun UserRow(name: String, role: String) {
 private fun DialogBackground(dialog: @Composable () -> Unit) = Themed {
     Column(Modifier.fillMaxSize()) {
         NodesteadTopBar(title = "Používatelia", onBack = {})
-        Column(Modifier.padding(Dimens.SpacingLarge), verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)) {
+        Column(
+            modifier = Modifier.padding(Dimens.SpacingLarge),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium),
+        ) {
             SectionTitle("Používatelia")
             NodesteadCard(Modifier.fillMaxWidth()) { UserRow("Alica", "Používateľ") }
         }

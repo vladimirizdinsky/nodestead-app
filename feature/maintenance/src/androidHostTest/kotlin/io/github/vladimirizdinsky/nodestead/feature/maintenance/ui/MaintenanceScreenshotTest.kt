@@ -30,8 +30,10 @@ class MaintenanceScreenshotTest : ScreenshotTest() {
     fun localNetworkAccess() = captureScreenshots("local_network_access") { LocalNetworkAccessDenied() }
 
     @Test
-    fun localNetworkAccessWithLargeFont() =
-        captureScreenshots("local_network_access", fontScale = SCREENSHOT_LARGE_FONT_SCALE) { LocalNetworkAccessDenied() }
+    fun localNetworkAccessWithLargeFont() = captureScreenshots(
+        "local_network_access",
+        fontScale = SCREENSHOT_LARGE_FONT_SCALE,
+    ) { LocalNetworkAccessDenied() }
 
     @Test
     fun localNetworkAccessInSettings() = captureScreenshots("local_network_access_settings") {

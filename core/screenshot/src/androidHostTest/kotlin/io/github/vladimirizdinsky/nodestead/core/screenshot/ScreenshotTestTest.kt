@@ -22,6 +22,7 @@ class ScreenshotTestTest {
         val original = TimeZone.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
         try {
+            // only the @Before / @After methods are called directly, Robolectric does not run this instance
             val test = object : ScreenshotTest() {}
             test.fixTimeZone()
             assertEquals(SCREENSHOT_TIME_ZONE, TimeZone.getDefault().id)
