@@ -88,7 +88,7 @@ internal fun QrScannerScreen(onIntent: (OnboardingIntent) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun QrScannerLayout(
+internal fun QrScannerLayout(
     onIntent: (OnboardingIntent) -> Unit,
     modifier: Modifier = Modifier,
     camera: @Composable () -> Unit,
@@ -128,7 +128,7 @@ private fun QrScannerLayout(
                         Text(
                             stringResource(Res.string.onboarding_scanner_hint),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.widthIn(max = HINT_MAX_WIDTH),
                         )
