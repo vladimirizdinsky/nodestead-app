@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/vladimirizdinsky/nodestead-app/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* **onboarding:** connect screen in the new design ([#108](https://github.com/vladimirizdinsky/nodestead-app/issues/108)) ([734bf70](https://github.com/vladimirizdinsky/nodestead-app/commit/734bf7017302d6f65f70b0173e5f2583760f9435))
+* **ui:** add core:ui module with the Nodestead palette ([#103](https://github.com/vladimirizdinsky/nodestead-app/issues/103)) ([0677059](https://github.com/vladimirizdinsky/nodestead-app/commit/067705998f61adb59f895234dc038466ace5f5c1))
+* **ui:** add shared core:ui components ([#104](https://github.com/vladimirizdinsky/nodestead-app/issues/104)) ([bf3733c](https://github.com/vladimirizdinsky/nodestead-app/commit/bf3733c29832f6bd1f53b5fbc5a0745b48b77fb3))
+
+
+### Bug Fixes
+
+* **onboarding:** keep the Join button reachable with the keyboard open ([#99](https://github.com/vladimirizdinsky/nodestead-app/issues/99)) ([3235811](https://github.com/vladimirizdinsky/nodestead-app/commit/323581176e067a0bd34249d14d2e2ba4e4d4704d))
+
 ## [0.3.0](https://github.com/vladimirizdinsky/nodestead-app/compare/v0.2.0...v0.3.0) (2026-12-22)
 
 
