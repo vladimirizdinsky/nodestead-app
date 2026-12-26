@@ -79,6 +79,8 @@
 - Everything else (including configured instances such as `apiJson`) is normal **camelCase**.
 
 ## UI rules
+- **The visual design is in `docs/design`** (see its `README.md`). Before implementing or changing a screen, look at its pictures in `docs/design/screens` (light and dark) and its source in `docs/design/source`. If the issue and the design differ, the issue wins and the PR mentions the difference. Colors, sizes and components still come from `core:ui` – nothing is copied from the HTML into code.
+- `docs/design` is a generated export: it changes only by a new export from the design tool in its own PR (from the chat session), never by hand. It replaces the note "the design source is private" in the issues of epic #84.
 - All colors come from `core/ui/src/commonMain/kotlin/…/core/ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme` and, for colors without a Material role (top bar, primary text, avatar, input border, disabled button), `NodesteadTheme.colors`. **No hardcoded colors** anywhere else, no dynamic color.
 - Typography and shapes are defined in `core:ui` `ui/theme/Theme.kt`. Previews wrap their content in `NodesteadTheme`.
 - Shared components (buttons, cards, top bar, …) come from `core:ui`; feature modules do not define their own variants.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Údržba</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column">
+<main style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box">
+<div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 24px; background: var(--pc); color: var(--on-pc); display: flex; align-items: center; justify-content: center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7a1.8 1.8 0 0 0 2.6 2.6l5.2-5.2a4 4 0 0 0 5-5.3l-2.3 2.3-2.2-.6-.6-2.2z"></path></svg>
+</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 400; text-align: center">Údržba</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: var(--text2); text-align: center">Server sa práve aktualizuje.</p>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: var(--text2); text-align: center">Predpokladaný koniec: dnes 17:10</p>
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="Čaká sa na server" style="margin-top: 8px; stroke: var(--primary-text)"><path d="M12 3a9 9 0 1 1-9 9"></path></svg>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+
+  renderVals0() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
