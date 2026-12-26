@@ -19,6 +19,8 @@ Nodestead talks to a self-hosted server ([nodestead-server](https://github.com/v
 | `feature/<name>` | One module per feature (added with the feature) |
 | `build-logic` | Gradle convention plugins |
 
+The visual design of the screens is in [`docs/design`](docs/design/README.md).
+
 ## Build
 
 Requirements: JDK 17+, Android SDK (API 37).
