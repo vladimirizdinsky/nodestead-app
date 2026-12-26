@@ -41,8 +41,9 @@ fun App(deepLinks: Flow<String> = emptyFlow()) {
                 deepLinks.collect { viewModel.onIntent(AppIntent.DeepLinkOpened(it)) }
             }
             when (state.screen) {
+                // draws behind the system bars (the full-screen scanner) and applies their insets itself
                 AppScreen.NeedsOnboarding -> OnboardingRoute(
-                    modifier = modifier,
+                    modifier = Modifier.fillMaxSize(),
                     onJoined = { viewModel.onIntent(AppIntent.OnboardingJoined) },
                     onCancelled = { viewModel.onIntent(AppIntent.OnboardingCancelled) },
                 )

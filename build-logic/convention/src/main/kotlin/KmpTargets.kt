@@ -22,8 +22,10 @@ internal fun namespaceFor(projectPath: String): String =
 /**
  * Kotlin Multiplatform with the targets of every Nodestead module: Android (KMP library, host tests on the JVM)
  * and iOS (arm64 device + arm64 simulator). The Android namespace defaults to [defaultNamespace].
+ * [includeAndroidResourcesInHostTests] gives the host tests the Android resources (incl. the Compose resources), so
+ * screenshot tests ([configureScreenshotTests]) render the real texts.
  */
-internal fun Project.configureKmpTargets() {
+internal fun Project.configureKmpTargets(includeAndroidResourcesInHostTests: Boolean = false) {
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     pluginManager.apply("com.android.kotlin.multiplatform.library")
 
@@ -33,7 +35,9 @@ internal fun Project.configureKmpTargets() {
             compileSdk = libs.intVersion("android-compileSdk")
             minSdk = libs.intVersion("android-minSdk")
             // Runs commonTest + androidHostTest on the JVM
-            withHostTest {}
+            withHostTest {
+                isIncludeAndroidResources = includeAndroidResourcesInHostTests
+            }
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_17)
             }

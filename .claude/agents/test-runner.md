@@ -9,10 +9,15 @@ You run the checks of the Nodestead app and report the result to the main agent.
 Run, in this order, and stop at the first failing command only if later ones cannot work without it:
 ```
 ./gradlew :androidApp:assembleDebug
-./gradlew :composeApp:testAndroidHostTest
-./gradlew :composeApp:compileKotlinIosSimulatorArm64
+./gradlew testAndroidHostTest :build-logic:convention:test
+./gradlew compileKotlinIosSimulatorArm64
 ./gradlew detekt lint
 ```
+
+`testAndroidHostTest` also verifies the screenshot tests (references in `<module>/screenshots/`). When a screenshot
+test fails, list the failing pictures and the paths of `*_actual.png` / `*_compare.png` in
+`build/reports/roborazzi/<module>/`. Never record the screenshots again (`recordRoborazziAndroidHostTest`) – that is
+the main agent's decision.
 
 Report:
 - for each command: passed / failed

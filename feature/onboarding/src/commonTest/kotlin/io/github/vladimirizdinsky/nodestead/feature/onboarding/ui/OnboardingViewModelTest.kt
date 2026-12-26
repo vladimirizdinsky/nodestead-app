@@ -167,6 +167,33 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun scannedLinkIsNotSentAndFocusesTheName() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(OnboardingIntent.NameChanged("Alex"))
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned(link))
+
+        assertEquals(OnboardingUiState(link = link, name = "Alex"), viewModel.state.value)
+        assertTrue(calls.isEmpty())
+        assertEquals(listOf<OnboardingEffect>(OnboardingEffect.FocusName), effects)
+    }
+
+    @Test
+    fun scannedOtherTextAndLateScansDoNotFocusTheName() = runTest {
+        val viewModel = viewModel { JoinResult.Joined }
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(OnboardingIntent.ScanQrCode)
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned("not a link"))
+        // the scanner is closed now: a code reported again is ignored
+        viewModel.onIntent(OnboardingIntent.QrCodeScanned(link))
+
+        assertTrue(effects.isEmpty())
+        assertEquals("", viewModel.state.value.link)
+    }
+
+    @Test
     fun scannedOtherTextShowsAnErrorAndKeepsTheLink() {
         val viewModel = viewModel { JoinResult.Joined }
         viewModel.onIntent(OnboardingIntent.LinkChanged("typed"))

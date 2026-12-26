@@ -34,10 +34,11 @@
 - **Modules** (multi-module, like the previous heater app):
   - `composeApp` – the app shell: applies the theme (from `core:ui`), navigation, wiring of the modules; the only iOS framework (`ComposeApp`). Targets: Android (`com.android.kotlin.multiplatform.library`) and iOS (`iosArm64`, `iosSimulatorArm64`).
   - `core:ui` – the look of the app: the theme (`NodesteadTheme`: palette, typography, shapes, extra colors in `NodesteadTheme.colors`) and the shared components. The only `core` module with visible UI; it depends on no feature module.
+  - `core:screenshot` – test helper only: `ScreenshotTest`, the base class of the screenshot tests (see *Screenshot tests*); used only by `androidHostTest` of the UI modules.
   - `core:<name>` – other shared infrastructure without UI, e.g. `core:network` – only the shared HTTP infrastructure: the configured Ktor client (`ApiClient`: JSON, server address from the session, `X-App-Version` header) and the call helpers (public call, `authenticatedCall` with bearer token and `401` clearing the session, `ApiResult` incl. the `503` maintenance body and network errors). No endpoint paths and no feature DTOs.
   - `feature:<name>` – one module per feature, packages `data` / `domain` / `ui`. A new feature is a new module.
   - Feature modules never depend on each other; `composeApp` wires them together. `core` modules never depend on `feature` modules.
-  - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.ui` for `core:ui`, `nodestead.kmp.feature` for `feature` – it also adds `core:ui`) – no build configuration copied into module build files. The Android namespace comes from the module path.
+  - Every module uses its convention plugin (`nodestead.kmp.library` for `core`, `nodestead.kmp.ui` for `core:ui`, `nodestead.kmp.feature` for `feature` – it also adds `core:ui`; both also set up the screenshot tests, `nodestead.kmp.screenshot` for `core:screenshot`) – no build configuration copied into module build files. The Android namespace comes from the module path.
 - `androidApp` – thin Android entry point (`NodesteadApplication` starts Koin, `MainActivity` → `App()`).
 - **Layers** in every feature module: **ViewModel → UseCase → Repository**. A ViewModel never sees a repository, an API client or a DTO – **always** through a use case, even when the use case only forwards the call.
   - `domain`: domain models, repository **interfaces**, use cases – no Ktor, no DTOs, no platform code
@@ -68,7 +69,7 @@
 - Routes and the app shell collect state with `collectAsStateWithLifecycle()`, never `collectAsState()`. `lifecycle-runtime-compose` comes from the Compose convention plugins (`nodestead.kmp.feature`, `nodestead.kmp.compose`).
 - Composables never `koinInject` services, stores or clients (e.g. `SessionStore`); they get data only through a ViewModel → use case.
 - **Koin:** objects are created only through Koin. Each module provides its own Koin module (e.g. `networkModule` in `core:network`, `maintenanceModule` in `feature:<name>/di`); `composeApp` collects them (`appModules`) and the entry points start Koin once per process (`initKoin`). A Koin test checks that all modules resolve. No `remember { SomeService(...) }` for services / clients in composables; `App.kt` contains no object wiring.
-- `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.ui`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
+- `build-logic` – convention plugins (`nodestead.kmp.library`, `nodestead.kmp.ui`, `nodestead.kmp.feature`, `nodestead.kmp.compose`, `nodestead.kmp.screenshot`, `nodestead.android.application`). Shared build configuration belongs here, not in module build files.
 - Versions of libraries and tools live only in `gradle/libs.versions.toml`.
 - The **app version** lives in `version.txt` and is changed only by release-please (`release.yml`); `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH` (`AppVersion` in `build-logic`). The API version the app needs is `nodestead.requiredApiVersion` in `gradle.properties` – raise it when the app starts using a newer server API.
 - Package: `io.github.vladimirizdinsky.nodestead`.
@@ -79,10 +80,13 @@
 - Everything else (including configured instances such as `apiJson`) is normal **camelCase**.
 
 ## UI rules
+- **The visual design is in `docs/design`** (see its `README.md`). Before implementing or changing a screen, look at its pictures in `docs/design/screens` (light and dark) and its source in `docs/design/source`. If the issue and the design differ, the issue wins and the PR mentions the difference. Colors, sizes and components still come from `core:ui` – nothing is copied from the HTML into code.
+- `docs/design` is a generated export: it changes only by a new export from the design tool in its own PR (from the chat session), never by hand. It replaces the note "the design source is private" in the issues of epic #84.
 - All colors come from `core/ui/src/commonMain/kotlin/…/core/ui/theme/ColorTokens.kt`; screens use `MaterialTheme.colorScheme` and, for colors without a Material role (top bar, primary text, avatar, input border, disabled button), `NodesteadTheme.colors`. **No hardcoded colors** anywhere else, no dynamic color.
 - Typography and shapes are defined in `core:ui` `ui/theme/Theme.kt`. Previews wrap their content in `NodesteadTheme`.
+- **Sizes:** shared sizes (the spacing scale 4 / 8 / 12 / 16 / 20 / 24 dp, the side padding of a screen, corner radii, the top bar height, sizes of the shared components) come from `Dimens` in `core:ui` `ui/theme`. A screen defines private constants only for sizes that belong to that screen (e.g. a logo, a scanner frame). Font sizes come from `MaterialTheme.typography` – no `fontSize` that only repeats the style.
 - Shared components (buttons, cards, top bar, …) come from `core:ui`; feature modules do not define their own variants.
-- **No user-visible strings in code** – only Compose resources, always in `values` (en) and `values-sk` (sk): `src/commonMain/composeResources/values{,-sk}/strings.xml` of the module, used with `stringResource(Res.string.…)`; formatted texts use arguments (`%1$s`), plurals where needed. Mapping of errors / states to texts stays in the `ui` layer; `domain` and `data` contain no user-visible texts. Previews may keep sample *data* (fictional names). `StringResourcesTest` in `build-logic` checks that both files have the same keys.
+- **No user-visible strings in code** – only Compose resources, always in `values` (en) and `values-sk` (sk): `src/commonMain/composeResources/values{,-sk}/strings.xml` of the module, used with `stringResource(Res.string.…)`; a text that is the same in every language (e.g. the app name, a URL placeholder) is only in `values` with `translatable="false"` – Compose resources fall back to the default file; formatted texts use arguments (`%1$s`), plurals where needed. Mapping of errors / states to texts stays in the `ui` layer; `domain` and `data` contain no user-visible texts. Previews may keep sample *data* (fictional names). `StringResourcesTest` in `build-logic` checks that both files have the same keys, except that keys marked `translatable="false"` must not be in `values-sk`.
 - User-visible texts never mention invitations: an admin *adds a user*, the new user *connects with a link / QR code*. Invitations are only a technical detail (API, code names, the `/invite/` URL path). `StringResourcesTest` checks that no text in `values` / `values-sk` contains "invit" or "pozv".
 
 ## Testing
@@ -96,6 +100,15 @@
   ./gradlew detekt lint
   ```
 - CI (`.github/workflows/ci.yml`) runs the same checks on every PR; static analysis config is in `config/detekt/detekt.yml`.
+
+## Screenshot tests
+- Every stateless screen (`<Feature>Screen(state, onIntent)`) and every `core:ui` component has **screenshot tests**: Roborazzi + Robolectric in `src/androidHostTest` of the module, rendered on the JVM (no emulator). A test extends `ScreenshotTest` of `core:screenshot` and calls `captureScreenshots("<name>") { NodesteadTheme { Surface(…) { Screen(state, onIntent = {}) } } }` – one picture in the light and one in the dark theme, 390 dp wide (844 dp high by default, `heightDp` for smaller groups of components), Slovak texts, fixed font scale, SDK, clock (animations stay at their first frame) and default time zone (`Europe/Bratislava`). One test per important state (e.g. empty, loading, error, filled).
+- Every screen also has **one screenshot of its main state with font scale 2** (`fontScale = SCREENSHOT_LARGE_FONT_SCALE` → `<name>_font2_light.png`), so texts cut off only with a large font show up; `core:ui` components with text (buttons, text fields) too. `core:ui` components are grouped into a few pictures (buttons, text fields, …) with Slovak sample texts and fictional names, not one picture per variant.
+- A **dialog** is drawn in its own window: capture the screen with the open dialog with `captureScreenshots(name, withDialogs = true)` (all windows instead of the root of the content). Under Robolectric a dialog whose content needs more space grows to the full screen width (a device measures it at about 320 dp first), so it can be wider than in the app.
+- References are committed in `<module>/screenshots/` (`<name>_light.png`, `<name>_dark.png`, `<name>_font2_light.png`, …); the configuration is in `build-logic` (`ScreenshotTests.kt`), so feature modules and `core:ui` get it from their convention plugin.
+- **Record** (after a visual change or a new test): `./gradlew recordRoborazziAndroidHostTest` – commit the changed pictures with the change, so every visual change is visible in the PR diff.
+- **Verify**: `./gradlew verifyRoborazziAndroidHostTest`; `./gradlew testAndroidHostTest` (and CI) verifies too (`roborazzi.test.verify=true` in `gradle.properties`). A different picture fails the test; the actual and the difference pictures (`*_actual.png`, `*_compare.png`) are in `build/reports/roborazzi/<module>/`, which CI uploads as the `reports` artifact on a failure.
+- Every new or changed screen comes with its screenshots. Before opening the PR, **look at the recorded pictures** (texts not cut, fields wide enough, both themes readable) and compare them with the design in `docs/design` (when there is one for the screen).
 
 ## Build notes
 - AGP 9 compiles Kotlin itself – do not apply `org.jetbrains.kotlin.android`.

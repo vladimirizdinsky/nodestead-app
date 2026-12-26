@@ -76,9 +76,12 @@ fun NodesteadTopBar(
     }
 }
 
-/** Makes the status bar icons light while in the composition (the top bar is dark in both themes). */
+/**
+ * Makes the status bar icons light while in the composition, for UI that is dark behind the status bar in both themes
+ * (the top bar, a full-screen dark screen such as a camera).
+ */
 @Composable
-internal expect fun LightStatusBarIcons()
+expect fun LightStatusBarIcons()
 
 @Preview
 @Composable

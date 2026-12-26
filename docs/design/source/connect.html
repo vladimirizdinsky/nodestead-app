@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Pripojenie</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;family=Roboto+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+input{font-family:inherit}
+@keyframes hc-spin{to{transform:rotate(360deg)}}
+@keyframes hc-scan{0%{transform:translateY(0)}50%{transform:translateY(220px)}100%{transform:translateY(0)}}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="width: 390px; height: {{frameHeight}}; box-sizing: border-box; position: relative; overflow: hidden; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column">
+
+<main style="flex-grow: 1; display: flex; flex-direction: column; gap: 20px; padding: 24px 16px 24px; box-sizing: border-box">
+
+<sc-if value="{{revoked}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--error-c); color: var(--on-error-c)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"></path></svg>
+<span style="font-size: 14px; line-height: 20px">Prístup bol zrušený. Na nové prihlásenie potrebuješ nový QR kód.</span>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px">
+<div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 24px; background: var(--pc); color: var(--on-pc); display: flex; align-items: center; justify-content: center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"></path><path d="M5.5 10v9.5h13V10"></path><path d="M10 19.5v-5h4v5"></path></svg>
+</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 400">Nodestead</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--text2); text-align: center">Pripoj tento telefón k svojej domácnosti.</p>
+</div>
+
+<section aria-label="Skenovať QR kód" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 20px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<button type="button" onClick="{{onOpenScanner}}" disabled="{{busy}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border: none; border-radius: 28px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"></path></svg>
+<span>Naskenovať QR kód</span>
+</button>
+<p style="margin: 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--text2)">QR kód ti ukáže správca v časti Možnosti › Používatelia.</p>
+</section>
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 4px">
+<span aria-hidden="true" style="flex-grow: 1; height: 1px; background: var(--outline)"></span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">alebo vlož odkaz</span>
+<span aria-hidden="true" style="flex-grow: 1; height: 1px; background: var(--outline)"></span>
+</div>
+
+<section aria-label="Odkaz a meno" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="server" style="{{serverLabelStyle}}">Odkaz na pripojenie</label>
+<input id="server" type="url" inputmode="url" autocomplete="off" value="{{server}}" onChange="{{onServer}}" disabled="{{busy}}" placeholder="http://nodestead.local:8080/invite/…" aria-invalid="{{serverInvalid}}" aria-describedby="server-help" style="{{serverInputStyle}}">
+<span id="server-help" style="{{serverHelpStyle}}">{{serverHelp}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="name" style="{{nameLabelStyle}}">Tvoje meno</label>
+<input id="name" type="text" autocomplete="name" maxlength="40" value="{{name}}" onChange="{{onName}}" disabled="{{busy}}" placeholder="Napr. Anna" aria-describedby="name-help" style="{{nameInputStyle}}">
+<span id="name-help" style="{{nameHelpStyle}}">Podľa mena ťa spozná správca</span>
+</div>
+
+<sc-if value="{{accessDenied}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--error-c); color: var(--on-error-c)">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; line-height: 24px; font-weight: 500">Povoľ prístup k domácej sieti</span>
+<span style="font-size: 14px; line-height: 20px">{{accessText}}</span>
+</div>
+<button type="button" style="align-self: flex-start; height: 48px; padding: 0 20px; border: 1px solid currentColor; border-radius: 24px; background: transparent; color: inherit; font-size: 14px; font-weight: 500">{{accessButton}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{canFinish}}" hint-placeholder-val="{{ false }}">
+<a href="devices.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 26px; background: var(--pc); color: var(--on-pc); text-decoration: none; font-size: 16px; font-weight: 500">Pripojiť</a>
+</sc-if>
+<sc-if value="{{showButton}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{onConnect}}" disabled="{{connectDisabled}}" style="{{connectStyle}}">
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="animation: hc-spin 0.9s linear infinite"><path d="M12 3a9 9 0 1 1-9 9"></path></svg>
+</sc-if>
+<span>{{connectLabel}}</span>
+</button>
+</sc-if>
+</section>
+
+</main>
+
+<sc-if value="{{scanning}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-labelledby="scan-title" style="position: absolute; inset: 0; background: #0B0A16; color: #FFFFFF; display: flex; flex-direction: column">
+<header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px; box-sizing: border-box">
+<button type="button" onClick="{{onCloseScanner}}" aria-label="Zavrieť" style="width: 48px; height: 48px; border: none; border-radius: 24px; background: none; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+<h2 id="scan-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">Naskenuj QR kód</h2>
+</header>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 24px 40px">
+<div style="position: relative; width: 260px; height: 260px">
+<svg width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="{{frameColor}}" stroke-width="5" stroke-linecap="round" aria-hidden="true" style="position: absolute; inset: 0"><path d="M4 48V20A16 16 0 0 1 20 4h28M212 4h28a16 16 0 0 1 16 16v28M256 212v28a16 16 0 0 1-16 16h-28M48 256H20A16 16 0 0 1 4 240v-28"></path></svg>
+<sc-if value="{{searching}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; left: 20px; right: 20px; top: 20px; height: 2px; border-radius: 1px; background: var(--pcs); animation: hc-scan 2.4s ease-in-out infinite"></div>
+</sc-if>
+<sc-if value="{{found}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+<span style="width: 64px; height: 64px; border-radius: 32px; background: var(--pcs); color: var(--on-pcs); display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+</div>
+</sc-if>
+</div>
+<p role="status" style="margin: 0; max-width: 280px; text-align: center; font-size: 16px; line-height: 24px; color: #E3E2F2">{{scanText}}</p>
+</div>
+<div style="padding: 0 16px 24px; display: flex; justify-content: center">
+<button type="button" onClick="{{onCloseScanner}}" style="height: 48px; padding: 0 24px; border: 1px solid var(--icon); border-radius: 24px; background: none; color: #FFFFFF; font-size: 14px; font-weight: 500">Vložiť odkaz ručne</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"outcome":{"editor":"enum","options":["success","expired","tooManyAttempts","unreachable","invalidLink"],"default":"success"},"revoked":{"editor":"boolean","default":false},"access":{"editor":"enum","options":["ok","denied","settings"],"default":"ok"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+  constructor(props) {
+    super(props);
+    const filled = (props.access ?? 'ok') !== 'ok';
+    this.state = { server: filled ? 'http://nodestead.local:8080/invite/8fK2…' : '', name: filled ? 'Anna' : '', phase: 'idle', error: null, scan: 'off' };
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.outcome !== this.props.outcome) this.setState({ phase: 'idle', error: null });
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.t1);
+    clearTimeout(this.t2);
+  }
+
+  connect() {
+    this.setState({ phase: 'busy', error: null });
+    clearTimeout(this.t1);
+    this.t1 = setTimeout(() => {
+      const o = this.props.outcome ?? 'success';
+      this.setState(o === 'success' ? { phase: 'ok' } : { phase: 'idle', error: o });
+    }, 1200);
+  }
+
+  openScanner() {
+    this.setState({ scan: 'searching' });
+    clearTimeout(this.t1);
+    clearTimeout(this.t2);
+    this.t1 = setTimeout(() => this.setState({ scan: 'found' }), 2600);
+    this.t2 = setTimeout(() => {
+      this.setState({ scan: 'off', server: 'http://nodestead.local:8080/invite/8fK2…', error: null });
+      setTimeout(() => {
+        const field = document.getElementById('name');
+        if (field) field.focus();
+      }, 50);
+    }, 3400);
+  }
+
+  renderVals0() {
+    const s = this.state;
+    const outcome = this.props.outcome ?? 'success';
+    const busy = s.phase === 'busy';
+    const access = this.props.access ?? 'ok';
+    const ready = s.server.trim().length > 0 && s.name.trim().length > 0;
+    const serverErr = s.error !== null;
+    const messages = {
+      unreachable: 'Server nie je dostupný. Si na domácej Wi-Fi?',
+      invalidLink: 'Toto nie je odkaz na pripojenie.',
+      expired: 'Tento odkaz už neplatí. Požiadaj správcu o nový.',
+      tooManyAttempts: 'Príliš veľa pokusov. Skús to o minútu.'
+    };
+    const label = (err) => 'font-size: 12px; line-height: 16px; font-weight: 500; color: ' + (err ? 'var(--error)' : 'var(--text2)');
+    const input = (err) => 'height: 52px; padding: 0 14px; border: ' + (err ? '2px solid var(--error)' : '1px solid var(--icon)') + '; border-radius: 8px; background: var(--surface); color: var(--text); box-sizing: border-box; outline: none; font-size: 16px' + (busy ? '; opacity: 0.6' : '');
+    const help = (err) => 'font-size: 12px; line-height: 16px; color: ' + (err ? 'var(--error)' : 'var(--text2)');
+    const disabled = busy || !ready;
+    return {
+      revoked: this.props.revoked ?? false,
+      frameHeight: access === 'ok' ? '844px' : '940px',
+      accessDenied: access !== 'ok',
+      accessText: access === 'settings' ? 'Bez neho sa appka k serveru nedostane. Zapni ho v nastaveniach telefónu a vráť sa sem.' : 'Bez neho sa appka k serveru nedostane.',
+      accessButton: access === 'settings' ? 'Otvoriť nastavenia' : 'Povoliť prístup',
+      busy: busy,
+      server: s.server,
+      name: s.name,
+      onServer: (e) => this.setState({ server: e.target.value, error: null }),
+      onName: (e) => this.setState({ name: e.target.value.slice(0, 40) }),
+      serverInvalid: serverErr ? 'true' : 'false',
+      serverLabelStyle: label(serverErr),
+      nameLabelStyle: label(false),
+      serverInputStyle: input(serverErr),
+      nameInputStyle: input(false),
+      serverHelpStyle: help(serverErr),
+      nameHelpStyle: help(false),
+      serverHelp: serverErr ? messages[s.error] : 'Dostaneš ho od správcu, dá sa použiť iba raz',
+      canFinish: s.phase === 'ok' || (s.phase === 'idle' && !s.error && ready && outcome === 'success'),
+      showButton: !(s.phase === 'ok' || (s.phase === 'idle' && !s.error && ready && outcome === 'success')),
+      connectDisabled: disabled,
+      connectLabel: busy ? 'Pripájam…' : 'Pripojiť',
+      connectStyle: 'display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border: none; border-radius: 26px; font-size: 16px; font-weight: 500; ' + (disabled && !busy ? 'background: var(--dis-bg); color: var(--dis-tx)' : 'background: var(--pc); color: var(--on-pc)'),
+      onConnect: () => this.connect(),
+      scanning: s.scan !== 'off',
+      searching: s.scan === 'searching',
+      found: s.scan === 'found',
+      frameColor: s.scan === 'found' ? '#A5A0F5' : '#FFFFFF',
+      scanText: s.scan === 'found' ? 'Kód načítaný.' : 'Namier fotoaparát na QR kód od správcu.',
+      onOpenScanner: () => this.openScanner(),
+      onCloseScanner: () => {
+        clearTimeout(this.t1);
+        clearTimeout(this.t2);
+        this.setState({ scan: 'off' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

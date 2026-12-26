@@ -35,7 +35,7 @@ fun EmptyState(title: String, text: String, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
                 .fillMaxWidth()
-                .padding(Dimens.SpacingExtraLarge),
+                .padding(Dimens.SpacingExtraExtraLarge),
             verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -1,6 +1,7 @@
 package io.github.vladimirizdinsky.nodestead.core.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import io.github.vladimirizdinsky.nodestead.core.ui.resources.Res
 import io.github.vladimirizdinsky.nodestead.core.ui.resources.ic_arrow_back
 import io.github.vladimirizdinsky.nodestead.core.ui.theme.Dimens
@@ -51,7 +53,7 @@ fun PrimaryButton(
         shape = CircleShape,
         colors = filledColors(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary),
     ) {
-        ButtonContent(text, loading, leadingIcon)
+        ButtonContent(text, loading, leadingIcon, Dimens.ButtonTextSize)
     }
 }
 
@@ -75,13 +77,24 @@ fun TonalButton(
             MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
-        ButtonContent(text, loading, leadingIcon)
+        ButtonContent(text, loading, leadingIcon, Dimens.ButtonTextSize)
     }
 }
 
+/** Size of a [NodesteadOutlinedButton]. */
+enum class ButtonSize {
+    /** The size of [PrimaryButton]: 52 dp high, 16 sp text. */
+    Default,
+
+    /** A smaller button inside a card or next to content: 48 dp high, 14 sp text, 20 dp side padding. */
+    Small,
+}
+
 /**
- * An outlined button of the same size as [PrimaryButton]. With [destructive] the text and the icon use the error color
- * (e.g. logging out); the border stays the outline color.
+ * An outlined button, by default of the same size as [PrimaryButton] ([size]). With [destructive] the text and the
+ * icon use the error color (e.g. logging out); the border stays the outline color. [contentColor], when set, replaces
+ * the color of the text and the icon, [borderColor] the color of the enabled border, e.g. the text color of a colored
+ * card the button sits on.
  */
 @Composable
 fun NodesteadOutlinedButton(
@@ -92,21 +105,34 @@ fun NodesteadOutlinedButton(
     loading: Boolean = false,
     destructive: Boolean = false,
     leadingIcon: Painter? = null,
+    size: ButtonSize = ButtonSize.Default,
+    contentColor: Color? = null,
+    borderColor: Color? = null,
 ) {
-    val contentColor = if (destructive) MaterialTheme.colorScheme.error else NodesteadTheme.colors.primaryText
-    val borderColor = if (enabled) MaterialTheme.colorScheme.outline else NodesteadTheme.colors.disabledButton
+    val content = contentColor
+        ?: if (destructive) MaterialTheme.colorScheme.error else NodesteadTheme.colors.primaryText
+    val border = when {
+        !enabled -> NodesteadTheme.colors.disabledButton
+        else -> borderColor ?: MaterialTheme.colorScheme.outline
+    }
+    val small = size == ButtonSize.Small
     OutlinedButton(
         onClick = { if (!loading) onClick() },
-        modifier = modifier.heightIn(min = Dimens.ButtonHeight),
+        modifier = modifier.heightIn(min = if (small) Dimens.SmallButtonHeight else Dimens.ButtonHeight),
         enabled = enabled,
         shape = CircleShape,
-        border = BorderStroke(Dimens.BorderWidth, borderColor),
+        border = BorderStroke(Dimens.BorderWidth, border),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = contentColor,
+            contentColor = content,
             disabledContentColor = NodesteadTheme.colors.onDisabledButton,
         ),
+        contentPadding = if (small) {
+            PaddingValues(horizontal = Dimens.SmallButtonSidePadding, vertical = Dimens.SpacingSmall)
+        } else {
+            ButtonDefaults.ContentPadding
+        },
     ) {
-        ButtonContent(text, loading, leadingIcon)
+        ButtonContent(text, loading, leadingIcon, if (small) Dimens.SmallButtonTextSize else Dimens.ButtonTextSize)
     }
 }
 
@@ -120,7 +146,12 @@ private fun filledColors(container: Color, content: Color): ButtonColors =
     )
 
 @Composable
-private fun ButtonContent(text: String, loading: Boolean, leadingIcon: Painter?) {
+private fun ButtonContent(
+    text: String,
+    loading: Boolean,
+    leadingIcon: Painter?,
+    textSize: TextUnit,
+) {
     when {
         loading -> CircularProgressIndicator(
             modifier = Modifier.size(Dimens.ButtonSpinnerSize),
@@ -133,7 +164,7 @@ private fun ButtonContent(text: String, loading: Boolean, leadingIcon: Painter?)
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
-        fontSize = Dimens.ButtonTextSize,
+        fontSize = textSize,
         fontWeight = FontWeight.Medium,
         textAlign = TextAlign.Center,
     )
@@ -150,5 +181,14 @@ private fun ButtonsPreview() {
         TonalButton("Back", {}, modifier, leadingIcon = painterResource(Res.drawable.ic_arrow_back))
         NodesteadOutlinedButton("Cancel", {}, modifier)
         NodesteadOutlinedButton("Log out", {}, modifier, destructive = true)
+        val onError = MaterialTheme.colorScheme.onErrorContainer
+        NodesteadOutlinedButton(
+            "Open settings",
+            {},
+            Modifier.padding(vertical = Dimens.SpacingExtraSmall),
+            size = ButtonSize.Small,
+            contentColor = onError,
+            borderColor = onError,
+        )
     }
 }

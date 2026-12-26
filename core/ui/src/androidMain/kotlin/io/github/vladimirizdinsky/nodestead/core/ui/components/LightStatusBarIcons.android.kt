@@ -18,7 +18,7 @@ import androidx.core.view.WindowCompat
  * back.
  */
 @Composable
-internal actual fun LightStatusBarIcons() {
+actual fun LightStatusBarIcons() {
     val view = LocalView.current
     if (view.isInEditMode) return
     DisposableEffect(view) {
