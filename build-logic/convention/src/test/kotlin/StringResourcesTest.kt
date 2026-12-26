@@ -7,7 +7,8 @@ import org.w3c.dom.Element
 
 /**
  * Every module with Compose resources has English texts in `values/strings.xml` and the same keys (with the same
- * format arguments) in `values-sk/strings.xml`.
+ * format arguments) in `values-sk/strings.xml`. Keys marked `translatable="false"` exist only in `values` – Compose
+ * resources fall back to the default file.
  */
 class StringResourcesTest {
     private val repositoryRoot = File(System.getProperty("nodestead.repositoryRoot"))
@@ -31,11 +32,34 @@ class StringResourcesTest {
             val english = readStrings(File(directory, "values/strings.xml"))
             val slovak = readStrings(File(directory, "values-sk/strings.xml"))
             assertTrue(english.isNotEmpty(), "$directory: values/strings.xml is empty")
-            assertEquals(english.keys, slovak.keys, "$directory: keys in values and values-sk differ")
-            english.forEach { (key, arguments) ->
-                assertEquals(arguments, slovak[key], "$directory: format arguments of '$key' differ")
-            }
+            val problems = translationProblems(english, slovak)
+            assertEquals(emptyList(), problems, "$directory: values-sk does not match values")
         }
+    }
+
+    @Test
+    fun translationRulesAreChecked() {
+        val english = mapOf(
+            "title" to StringEntry(emptySet(), translatable = false),
+            "greeting" to StringEntry(setOf("%1\$s"), translatable = true),
+        )
+        assertEquals(emptyList(), translationProblems(english, mapOf("greeting" to english.getValue("greeting"))))
+        assertEquals(
+            listOf("'title' is not translatable but is in values-sk"),
+            translationProblems(english, english),
+        )
+        assertEquals(listOf("'greeting' is missing in values-sk"), translationProblems(english, emptyMap()))
+        assertEquals(
+            listOf("'greeting': format arguments differ"),
+            translationProblems(english, mapOf("greeting" to StringEntry(emptySet(), translatable = true))),
+        )
+        assertEquals(
+            listOf("'extra' is in values-sk but not in values"),
+            translationProblems(
+                english,
+                mapOf("greeting" to english.getValue("greeting"), "extra" to StringEntry(emptySet(), true)),
+            ),
+        )
     }
 
     @Test
@@ -78,14 +102,35 @@ class StringResourcesTest {
     private fun mentionsInvitation(text: String): Boolean =
         Regex("invit|pozv", RegexOption.IGNORE_CASE).containsMatchIn(text.replace("/invite/", "/"))
 
-    /** Key (`string` / `plurals` / `string-array` name) → format arguments used in its texts. */
-    private fun readStrings(file: File): Map<String, Set<String>> {
+    /** Format arguments used in the texts of a key and whether the key is translated. */
+    private data class StringEntry(val arguments: Set<String>, val translatable: Boolean)
+
+    /** Translatable keys must be in both files with the same arguments; non-translatable ones only in `values`. */
+    private fun translationProblems(english: Map<String, StringEntry>, slovak: Map<String, StringEntry>): List<String> =
+        english.flatMap { (key, entry) ->
+            val translation = slovak[key]
+            when {
+                !entry.translatable && translation != null -> listOf("'$key' is not translatable but is in values-sk")
+                !entry.translatable -> emptyList()
+                translation == null -> listOf("'$key' is missing in values-sk")
+                translation.arguments != entry.arguments -> listOf("'$key': format arguments differ")
+                else -> emptyList()
+            }
+        } + (slovak.keys - english.keys).map { "'$it' is in values-sk but not in values" }
+
+    /** Key (`string` / `plurals` / `string-array` name) → its format arguments and `translatable` flag. */
+    private fun readStrings(file: File): Map<String, StringEntry> {
         assertTrue(file.isFile, "$file is missing")
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
         return (0 until root.childNodes.length)
             .map { root.childNodes.item(it) }
             .filterIsInstance<Element>()
-            .associate { element -> element.getAttribute("name") to formatArguments(element.textContent) }
+            .associate { element ->
+                element.getAttribute("name") to StringEntry(
+                    arguments = formatArguments(element.textContent),
+                    translatable = element.getAttribute("translatable") != "false",
+                )
+            }
     }
 
     private fun formatArguments(text: String): Set<String> =

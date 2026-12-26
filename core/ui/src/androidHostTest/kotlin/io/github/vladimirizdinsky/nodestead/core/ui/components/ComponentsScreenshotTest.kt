@@ -90,7 +90,7 @@ class ComponentsScreenshotTest : ScreenshotTest() {
     }
 }
 
-private const val BUTTONS_HEIGHT_DP = 880
+private const val BUTTONS_HEIGHT_DP = 1000
 private const val TEXT_FIELDS_HEIGHT_DP = 520
 private const val TEXT_FIELDS_LARGE_FONT_HEIGHT_DP = 720
 private val AVATAR_LARGE_SIZE = 52.dp
@@ -114,6 +114,8 @@ private fun Buttons() = Themed {
         NodesteadOutlinedButton("Zrušiť", {}, modifier, enabled = false)
         NodesteadOutlinedButton("Odhlásiť sa", {}, modifier, destructive = true)
         NodesteadOutlinedButton("Odhlásiť sa", {}, modifier, destructive = true, leadingIcon = icon)
+        NodesteadOutlinedButton("Vložiť odkaz", {}, size = ButtonSize.Small)
+        NodesteadOutlinedButton("Vložiť odkaz", {}, modifier, size = ButtonSize.Small, leadingIcon = icon)
     }
 }
 

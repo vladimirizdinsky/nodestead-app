@@ -7,4 +7,4 @@ import androidx.compose.runtime.Composable
  * future `iosApp` sets to light content.
  */
 @Composable
-internal actual fun LightStatusBarIcons() = Unit
+actual fun LightStatusBarIcons() = Unit
