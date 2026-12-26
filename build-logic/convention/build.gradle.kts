@@ -7,6 +7,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.compose.compiler.gradlePlugin)
+    compileOnly(libs.roborazzi.gradlePlugin)
 
     testImplementation(libs.kotlin.test)
 }
@@ -40,6 +41,10 @@ gradlePlugin {
         register("kmpFeature") {
             id = "nodestead.kmp.feature"
             implementationClass = "KmpFeatureConventionPlugin"
+        }
+        register("kmpScreenshot") {
+            id = "nodestead.kmp.screenshot"
+            implementationClass = "KmpScreenshotConventionPlugin"
         }
         register("androidApplication") {
             id = "nodestead.android.application"
