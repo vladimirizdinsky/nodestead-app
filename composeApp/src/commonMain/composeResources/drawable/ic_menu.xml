@@ -1,0 +1,13 @@
+<!-- Material Symbols (outlined) "menu"; the fill is replaced by the tint of Icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <!-- the path is drawn in the viewBox "0 -960 960 960" -->
+    <group android:translateY="960">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
+    </group>
+</vector>

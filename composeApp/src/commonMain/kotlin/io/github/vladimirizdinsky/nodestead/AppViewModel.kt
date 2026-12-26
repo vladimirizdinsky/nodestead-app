@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
  * session the user is asked first. [AppIntent.ReplaceSessionConfirmed] shows onboarding with the link while the
  * current session stays: a successful join ([AppIntent.OnboardingJoined]) has already saved the new session, and
  * [AppIntent.OnboardingCancelled] returns to the current one. An admin can open [AppScreen.Users]; other roles never
- * get there. The shell has no one-off events, so there is no `Effect`.
+ * get there. [AppScreen.Ready] shows the tabs ([AppIntent.TabSelected], [AppIntent.BackPressed]); a new session starts
+ * on [AppTab.Devices]. The shell has no one-off events, so there is no `Effect`.
  */
 class AppViewModel(
     observeSession: ObserveSessionUseCase,
@@ -45,6 +46,8 @@ class AppViewModel(
             AppIntent.ReplaceSessionDismissed,
             AppIntent.OnboardingJoined,
             AppIntent.OnboardingCancelled,
+            is AppIntent.TabSelected,
+            AppIntent.BackPressed,
             AppIntent.OpenUsers,
             AppIntent.CloseUsers,
             -> _state.update { reduce(it, intent) }
@@ -71,8 +74,8 @@ class AppViewModel(
 internal data class InvitationOpened(val link: String)
 
 /**
- * Reducer: the state for the current [session]; without one there is nothing to replace. The users screen stays open
- * only for an admin.
+ * Reducer: the state for the current [session]; without one there is nothing to replace and the next session starts
+ * on [AppTab.Devices]. The users screen stays open only for an admin.
  */
 internal fun reduce(state: AppUiState, session: Session?): AppUiState {
     val canManageUsers = session?.user?.isAdmin == true
@@ -81,6 +84,7 @@ internal fun reduce(state: AppUiState, session: Session?): AppUiState {
         isReplacingSession = state.isReplacingSession && session != null,
         canManageUsers = canManageUsers,
         isUsersOpen = state.isUsersOpen && canManageUsers,
+        selectedTab = if (session == null) AppTab.Devices else state.selectedTab,
     )
 }
 
@@ -88,14 +92,34 @@ internal fun reduce(state: AppUiState, session: Session?): AppUiState {
 internal fun reduce(state: AppUiState, opened: InvitationOpened): AppUiState =
     state.copy(invitationToConfirm = opened.link)
 
-/** Reducer: answers to the question, the end of onboarding and the users screen. */
+/** Reducer: answers to the question, the end of onboarding (a joined server starts on Devices), tabs and users. */
 internal fun reduce(state: AppUiState, intent: AppIntent): AppUiState = when (intent) {
     AppIntent.ReplaceSessionConfirmed ->
         state.copy(invitationToConfirm = null, isReplacingSession = true, isUsersOpen = false)
     AppIntent.ReplaceSessionDismissed -> state.copy(invitationToConfirm = null)
-    AppIntent.OnboardingJoined, AppIntent.OnboardingCancelled -> state.copy(isReplacingSession = false)
-    AppIntent.OpenUsers ->
-        if (state.canManageUsers && state.screen == AppScreen.Ready) state.copy(isUsersOpen = true) else state
-    AppIntent.CloseUsers -> state.copy(isUsersOpen = false)
+    AppIntent.OnboardingJoined -> state.copy(isReplacingSession = false, selectedTab = AppTab.Devices)
+    AppIntent.OnboardingCancelled -> state.copy(isReplacingSession = false)
+    is AppIntent.TabSelected, AppIntent.BackPressed, AppIntent.OpenUsers, AppIntent.CloseUsers ->
+        reduceNavigation(state, intent)
     is AppIntent.DeepLinkOpened -> state
+}
+
+/** Tabs and the users screen: tabs switch only on [AppScreen.Ready]; an admin opens the users from [AppTab.More]. */
+private fun reduceNavigation(state: AppUiState, intent: AppIntent): AppUiState {
+    val isReady = state.screen == AppScreen.Ready
+    return when (intent) {
+        is AppIntent.TabSelected -> if (isReady) state.copy(selectedTab = intent.tab) else state
+        AppIntent.BackPressed -> if (isReady) state.copy(selectedTab = AppTab.Devices) else state
+        AppIntent.OpenUsers -> {
+            val canOpen = isReady && state.canManageUsers && state.selectedTab == AppTab.More
+            if (canOpen) state.copy(isUsersOpen = true) else state
+        }
+        AppIntent.CloseUsers -> state.copy(isUsersOpen = false)
+        is AppIntent.DeepLinkOpened,
+        AppIntent.ReplaceSessionConfirmed,
+        AppIntent.ReplaceSessionDismissed,
+        AppIntent.OnboardingJoined,
+        AppIntent.OnboardingCancelled,
+        -> state
+    }
 }

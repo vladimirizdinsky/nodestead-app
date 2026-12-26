@@ -213,12 +213,24 @@ class AppViewModelTest {
     fun adminOpensAndClosesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
 
         viewModel.onIntent(AppIntent.OpenUsers)
         assertEquals(AppScreen.Users, viewModel.state.value.screen)
 
         viewModel.onIntent(AppIntent.CloseUsers)
         assertEquals(AppScreen.Ready, viewModel.state.value.screen)
+        assertEquals(AppTab.More, viewModel.state.value.selectedTab)
+    }
+
+    @Test
+    fun usersOpenOnlyFromMore() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+
+        viewModel.onIntent(AppIntent.OpenUsers)
+
+        assertEquals(AppUiState(hasSession = true, canManageUsers = true), viewModel.state.value)
     }
 
     @Test
@@ -226,10 +238,11 @@ class AppViewModelTest {
         listOf("user", "visitor").forEach { role ->
             sessions.value = session.copy(user = session.user.copy(role = role))
             val viewModel = viewModel()
+            viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
 
             viewModel.onIntent(AppIntent.OpenUsers)
 
-            assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+            assertEquals(AppUiState(hasSession = true, selectedTab = AppTab.More), viewModel.state.value)
         }
     }
 
@@ -237,17 +250,19 @@ class AppViewModelTest {
     fun usersCloseWhenSessionIsNoLongerAdmin() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
         viewModel.onIntent(AppIntent.OpenUsers)
 
         sessions.value = session
 
-        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+        assertEquals(AppUiState(hasSession = true, selectedTab = AppTab.More), viewModel.state.value)
     }
 
     @Test
     fun clearedSessionLeavesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
         viewModel.onIntent(AppIntent.OpenUsers)
 
         sessions.value = null
@@ -259,6 +274,7 @@ class AppViewModelTest {
     fun confirmedReplacementLeavesUsers() = runTest {
         sessions.value = adminSession
         val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
         viewModel.onIntent(AppIntent.OpenUsers)
         viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
 
@@ -266,6 +282,89 @@ class AppViewModelTest {
         assertEquals(AppScreen.NeedsOnboarding, viewModel.state.value.screen)
 
         viewModel.onIntent(AppIntent.OnboardingCancelled)
-        assertEquals(AppUiState(hasSession = true, canManageUsers = true), viewModel.state.value)
+        assertEquals(
+            AppUiState(hasSession = true, canManageUsers = true, selectedTab = AppTab.More),
+            viewModel.state.value,
+        )
+    }
+
+    @Test
+    fun readyStartsOnDevices() = runTest {
+        sessions.value = session
+
+        val viewModel = viewModel()
+
+        assertEquals(AppTab.Devices, viewModel.state.value.selectedTab)
+    }
+
+    @Test
+    fun switchesTabs() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+        assertEquals(AppUiState(hasSession = true, selectedTab = AppTab.More), viewModel.state.value)
+
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.Devices))
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun backFromMoreGoesToDevices() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+
+        viewModel.onIntent(AppIntent.BackPressed)
+
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun tabCannotBeSelectedWithoutSession() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+
+        assertEquals(AppUiState(), viewModel.state.value)
+    }
+
+    @Test
+    fun clearedSessionStartsTheNextOneOnDevices() = runTest {
+        sessions.value = session
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+
+        sessions.value = null
+        sessions.value = session
+
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun joinedServerStartsOnDevices() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+        viewModel.onIntent(AppIntent.DeepLinkOpened(deepLink))
+        viewModel.onIntent(AppIntent.ReplaceSessionConfirmed)
+
+        sessions.value = session.copy(serverUrl = "https://home.example.org", token = "new-token")
+        viewModel.onIntent(AppIntent.OnboardingJoined)
+
+        assertEquals(AppUiState(hasSession = true), viewModel.state.value)
+    }
+
+    @Test
+    fun backIsLeftToTheUsersScreen() = runTest {
+        sessions.value = adminSession
+        val viewModel = viewModel()
+        viewModel.onIntent(AppIntent.TabSelected(AppTab.More))
+        viewModel.onIntent(AppIntent.OpenUsers)
+
+        viewModel.onIntent(AppIntent.BackPressed)
+
+        assertEquals(AppScreen.Users, viewModel.state.value.screen)
+        assertEquals(AppTab.More, viewModel.state.value.selectedTab)
     }
 }

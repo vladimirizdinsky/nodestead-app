@@ -1,5 +1,8 @@
 <resources>
-    <string name="app_title" translatable="false">Nodestead</string>
+    <string name="tab_devices">Devices</string>
+    <string name="tab_more">More</string>
+    <string name="devices_empty_title">Nothing here yet</string>
+    <string name="devices_empty_text">Devices will appear here once the app can control them.</string>
     <string name="app_users">Users</string>
     <string name="replace_session_title">Join another server?</string>
     <string name="replace_session_text">This app is already connected to a server. If you continue, the current connection will be replaced once you connect with the new link.</string>
