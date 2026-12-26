@@ -3,17 +3,28 @@ package io.github.vladimirizdinsky.nodestead.core.ui.theme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Sizes of the shared components in `core.ui.components`. */
-internal object Dimens {
+/**
+ * Shared sizes: the spacing scale, the side padding of a screen, corner radii and the sizes of the shared components
+ * in `core.ui.components`. Screens use these and define only sizes that belong to the screen itself; font sizes come
+ * from `MaterialTheme.typography`.
+ */
+object Dimens {
     val SpacingExtraSmall = 4.dp
     val SpacingSmall = 8.dp
     val SpacingMedium = 12.dp
     val SpacingLarge = 16.dp
+    val SpacingExtraLarge = 20.dp
+    val SpacingExtraExtraLarge = 24.dp
+
+    val ScreenSidePadding = 16.dp
+
+    val CornerRadiusMedium = 16.dp
+    val CornerRadiusLarge = 24.dp
 
     val TopBarHeight = 64.dp
     val TopBarTitleSize = 22.sp
 
-    val CardRadius = 24.dp
+    val CardRadius = CornerRadiusLarge
     val BorderWidth = 1.dp
     val NoElevation = 0.dp
 

@@ -37,18 +37,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.vladimirizdinsky.nodestead.core.ui.components.ButtonSize
 import io.github.vladimirizdinsky.nodestead.core.ui.components.NodesteadCard
 import io.github.vladimirizdinsky.nodestead.core.ui.components.NodesteadOutlinedButton
 import io.github.vladimirizdinsky.nodestead.core.ui.components.NodesteadTextField
 import io.github.vladimirizdinsky.nodestead.core.ui.components.PrimaryButton
 import io.github.vladimirizdinsky.nodestead.core.ui.components.TonalButton
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.Dimens
 import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.JoinResult
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.domain.MAX_NAME_LENGTH
@@ -78,28 +77,10 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboard
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val SIDE_PADDING = 16.dp
-private val VERTICAL_PADDING = 24.dp
-private val SECTION_SPACING = 20.dp
-private val FIELD_SPACING = 16.dp
-private val HEADER_TOP_PADDING = 16.dp
-private val HEADER_SPACING = 12.dp
 private val LOGO_SIZE = 72.dp
-private val LOGO_RADIUS = 24.dp
 private val LOGO_ICON_SIZE = 40.dp
-private val TITLE_SIZE = 28.sp
-private val SCAN_CARD_TOP_PADDING = 20.dp
-private val SCAN_CARD_PADDING = 16.dp
 private val SCAN_CARD_SPACING = 14.dp
 private val SCAN_BUTTON_MIN_HEIGHT = 56.dp
-private val TEXT_SIDE_PADDING = 4.dp
-private val DIVIDER_SPACING = 12.dp
-private val NOTICE_RADIUS = 16.dp
-private val NOTICE_PADDING = 16.dp
-private val NOTICE_SPACING = 12.dp
-private val NOTICE_TEXT_SPACING = 4.dp
-private val NOTICE_TITLE_SIZE = 16.sp
-private val NOTICE_TEXT_SIZE = 14.sp
 
 /**
  * Onboarding: a QR code scan or a pasted link → name → "Connect". Renders only [state] and sends [OnboardingIntent]s;
@@ -126,13 +107,13 @@ fun OnboardingScreen(
                 .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SIDE_PADDING, vertical = VERTICAL_PADDING),
-            verticalArrangement = Arrangement.spacedBy(SECTION_SPACING),
+                .padding(horizontal = Dimens.ScreenSidePadding, vertical = Dimens.SpacingExtraExtraLarge),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingExtraLarge),
         ) {
             Header()
             ScanCard(state, onIntent)
             OrDivider()
-            Column(verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)) {
                 Fields(state, onIntent, nameFocusRequester)
             }
         }
@@ -208,14 +189,14 @@ internal fun nameDoneIntent(state: OnboardingUiState): OnboardingIntent? =
 @Composable
 private fun Header() {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = HEADER_TOP_PADDING),
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.SpacingLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(HEADER_SPACING),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium),
     ) {
         Box(
             modifier = Modifier
                 .size(LOGO_SIZE)
-                .clip(RoundedCornerShape(LOGO_RADIUS))
+                .clip(RoundedCornerShape(Dimens.CornerRadiusLarge))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -229,8 +210,6 @@ private fun Header() {
         Text(
             stringResource(Res.string.onboarding_title),
             style = MaterialTheme.typography.headlineMedium,
-            fontSize = TITLE_SIZE,
-            fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
         )
@@ -249,10 +228,10 @@ private fun ScanCard(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
     NodesteadCard(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(
-                start = SCAN_CARD_PADDING,
-                top = SCAN_CARD_TOP_PADDING,
-                end = SCAN_CARD_PADDING,
-                bottom = SCAN_CARD_PADDING,
+                start = Dimens.SpacingLarge,
+                top = Dimens.SpacingExtraLarge,
+                end = Dimens.SpacingLarge,
+                bottom = Dimens.SpacingLarge,
             ),
             verticalArrangement = Arrangement.spacedBy(SCAN_CARD_SPACING),
         ) {
@@ -268,14 +247,14 @@ private fun ScanCard(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
                 stringResource(Res.string.onboarding_scan_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = TEXT_SIDE_PADDING),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SpacingExtraSmall),
             )
             if (state.isCameraDenied) {
                 Text(
                     stringResource(Res.string.onboarding_camera_denied),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = TEXT_SIDE_PADDING),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SpacingExtraSmall),
                 )
             }
         }
@@ -286,9 +265,9 @@ private fun ScanCard(state: OnboardingUiState, onIntent: (OnboardingIntent) -> U
 @Composable
 private fun OrDivider() {
     Row(
-        modifier = Modifier.padding(horizontal = TEXT_SIDE_PADDING),
+        modifier = Modifier.padding(horizontal = Dimens.SpacingExtraSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DIVIDER_SPACING),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium),
     ) {
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
         Text(
@@ -315,12 +294,12 @@ private fun LocalNetworkAccessCard(status: LocalNetworkAccessStatus, onIntent: (
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NOTICE_RADIUS))
+            .clip(RoundedCornerShape(Dimens.CornerRadiusMedium))
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(NOTICE_PADDING),
-        verticalArrangement = Arrangement.spacedBy(NOTICE_SPACING),
+            .padding(Dimens.SpacingLarge),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(NOTICE_TEXT_SPACING)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingExtraSmall)) {
             LocalNetworkAccessTexts(permanently, textColor)
         }
         NodesteadOutlinedButton(
@@ -347,8 +326,6 @@ private fun LocalNetworkAccessTexts(permanently: Boolean, textColor: Color) {
     Text(
         stringResource(Res.string.onboarding_local_network_title),
         style = MaterialTheme.typography.titleMedium,
-        fontSize = NOTICE_TITLE_SIZE,
-        fontWeight = FontWeight.Medium,
         color = textColor,
         modifier = Modifier.semantics { heading() },
     )
@@ -361,7 +338,6 @@ private fun LocalNetworkAccessTexts(permanently: Boolean, textColor: Color) {
             },
         ),
         style = MaterialTheme.typography.bodyMedium,
-        fontSize = NOTICE_TEXT_SIZE,
         color = textColor,
     )
 }

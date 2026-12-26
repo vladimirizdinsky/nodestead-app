@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -42,10 +41,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.vladimirizdinsky.nodestead.core.ui.components.ButtonSize
 import io.github.vladimirizdinsky.nodestead.core.ui.components.LightStatusBarIcons
 import io.github.vladimirizdinsky.nodestead.core.ui.components.NodesteadOutlinedButton
+import io.github.vladimirizdinsky.nodestead.core.ui.theme.Dimens
 import io.github.vladimirizdinsky.nodestead.core.ui.theme.NodesteadTheme
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.Res
 import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.ic_close
@@ -56,10 +55,6 @@ import io.github.vladimirizdinsky.nodestead.feature.onboarding.resources.onboard
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val HEADER_HEIGHT = 64.dp
-private val HEADER_PADDING = 4.dp
-private val TITLE_SIZE = 22.sp
-private val CONTENT_SIDE_PADDING = 24.dp
 private val CONTENT_BOTTOM_PADDING = 40.dp
 private val CONTENT_SPACING = 28.dp
 private val FRAME_SIZE = 260.dp
@@ -70,8 +65,6 @@ private val FRAME_INSET = 4.dp
 private val CAMERA_PADDING = 10.dp
 private val CAMERA_RADIUS = 10.dp
 private val HINT_MAX_WIDTH = 280.dp
-private val BUTTON_SIDE_PADDING = 16.dp
-private val BUTTON_BOTTOM_PADDING = 24.dp
 private const val QUARTER_TURN = 90f
 private const val HALF_TURN = 180f
 
@@ -118,8 +111,8 @@ private fun QrScannerLayout(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
-                                start = CONTENT_SIDE_PADDING,
-                                end = CONTENT_SIDE_PADDING,
+                                start = Dimens.SpacingExtraExtraLarge,
+                                end = Dimens.SpacingExtraExtraLarge,
                                 bottom = CONTENT_BOTTOM_PADDING,
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -150,9 +143,9 @@ private fun QrScannerLayout(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
                             .padding(
-                                start = BUTTON_SIDE_PADDING,
-                                end = BUTTON_SIDE_PADDING,
-                                bottom = BUTTON_BOTTOM_PADDING,
+                                start = Dimens.SpacingLarge,
+                                end = Dimens.SpacingLarge,
+                                bottom = Dimens.SpacingExtraExtraLarge,
                             ),
                     )
                 }
@@ -165,9 +158,13 @@ private fun QrScannerLayout(
 @Composable
 private fun ScannerHeader(onIntent: (OnboardingIntent) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(HEADER_HEIGHT).padding(horizontal = HEADER_PADDING),
+        modifier = Modifier
+            .fillMaxWidth()
+            // a minimum only, so a second line of the title with a large font is not cut off
+            .heightIn(min = Dimens.TopBarHeight)
+            .padding(horizontal = Dimens.SpacingExtraSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HEADER_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingExtraSmall),
     ) {
         IconButton(onClick = { onIntent(OnboardingIntent.CancelScan) }) {
             Icon(
@@ -179,7 +176,6 @@ private fun ScannerHeader(onIntent: (OnboardingIntent) -> Unit) {
         Text(
             stringResource(Res.string.onboarding_scanner_title),
             style = MaterialTheme.typography.titleLarge,
-            fontSize = TITLE_SIZE,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
