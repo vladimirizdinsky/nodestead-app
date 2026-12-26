@@ -44,7 +44,7 @@ private fun OnboardingScreenErrorPreview() {
 private fun OnboardingScreenLocalNetworkDeniedPreview() {
     PreviewInThemes(
         OnboardingUiState(
-            link = "http://192.168.1.20:8080/invite/abc",
+            link = "http://nodestead.local:8080/invite/abc",
             name = "Alex",
             localNetworkAccess = LocalNetworkAccessStatus.Denied,
         ),
@@ -56,7 +56,7 @@ private fun OnboardingScreenLocalNetworkDeniedPreview() {
 private fun OnboardingScreenLocalNetworkPermanentlyDeniedPreview() {
     PreviewInThemes(
         OnboardingUiState(
-            link = "http://192.168.1.20:8080/invite/abc",
+            link = "http://nodestead.local:8080/invite/abc",
             name = "Alex",
             localNetworkAccess = LocalNetworkAccessStatus.PermanentlyDenied,
         ),

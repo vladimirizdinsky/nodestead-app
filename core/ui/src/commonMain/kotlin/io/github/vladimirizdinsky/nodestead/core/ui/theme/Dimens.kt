@@ -23,6 +23,9 @@ internal object Dimens {
     val ButtonIconGap = 10.dp
     val ButtonSpinnerSize = 18.dp
     val ButtonSpinnerStroke = 2.dp
+    val SmallButtonHeight = 48.dp
+    val SmallButtonTextSize = 14.sp
+    val SmallButtonSidePadding = 20.dp
 
     val AvatarSize = 40.dp
 
