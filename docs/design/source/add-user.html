@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Pridať používateľa</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column">
+
+<header style="background: var(--bar); color: var(--on-bar); height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px; box-sizing: border-box">
+<a href="users.html" aria-label="Späť" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: var(--on-bar)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+</a>
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 500">Pridať používateľa</h1>
+</header>
+
+<main style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 96px; box-sizing: border-box">
+<p style="margin: 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--text2)">Vyber rolu nového používateľa. Meno si zadá sám pri pripojení.</p>
+
+<div role="radiogroup" aria-label="Rola" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column">
+<sc-for list="{{users}}" as="u" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{u.checked}}" onClick="{{u.pick}}" style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 16px; border: none; background: none; text-align: left; color: var(--text)">
+<span aria-hidden="true" style="{{u.avatarStyle}}">{{u.initial}}</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px">{{u.name}}</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">{{u.role}}</span>
+</span>
+<span aria-hidden="true" style="{{u.ring}}"><span style="{{u.dot}}"></span></span>
+</button>
+</sc-for>
+</div>
+
+<section aria-labelledby="validity" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="validity" style="margin: 0; padding: 0 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--primary-text)">Platnosť</h2>
+<div style="display: flex; height: 44px; border: 1px solid var(--icon); border-radius: 22px; overflow: hidden; background: var(--surface)">
+<sc-for list="{{validities}}" as="r" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--text2)">Dovtedy sa musí nový používateľ pripojiť. QR kód sa dá použiť iba raz.</p>
+</section>
+</main>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; box-sizing: border-box; background: var(--bg); border-top: 1px solid var(--outline-var)">
+<a href="add-user-qr.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 26px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-size: 16px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"></rect><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5"></path></svg>
+<span>Vytvoriť QR kód</span>
+</a>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+  constructor(props) {
+    super(props);
+    this.state = { role: 'user', validity: '1h' };
+  }
+
+  renderVals0() {
+    const s = this.state;
+    const roles = [
+      { id: 'admin', name: 'Správca', text: 'Môže pridávať a odoberať používateľov' },
+      { id: 'user', name: 'Používateľ', text: 'Ovláda zariadenia' },
+      { id: 'visitor', name: 'Návštevník', text: 'Zariadenia iba vidí, neovláda ich' }
+    ];
+    const validities = [['15m', '15 min'], ['1h', '1 h'], ['3h', '3 h'], ['6h', '6 h'], ['12h', '12 h']];
+    const segment = (on, first) => 'flex: 1 1 0; min-width: 0; padding: 0 4px; border: none; font-size: 14px; font-weight: 500; ' + (first ? '' : 'border-left: 1px solid var(--icon); ') + (on ? 'background: var(--pc); color: var(--on-pc)' : 'background: transparent; color: var(--text)');
+    return {
+      users: roles.map((u) => {
+        const on = s.role === u.id;
+        return {
+          name: u.name,
+          role: u.text,
+          initial: u.name.charAt(0),
+          checked: on ? 'true' : 'false',
+          pick: () => this.setState({ role: u.id }),
+          avatarStyle: 'width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 500; background: var(--sc1); color: var(--text2)',
+          ring: 'width: 20px; height: 20px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; border: 2px solid ' + (on ? 'var(--primary)' : 'var(--icon)') + '; display: flex; align-items: center; justify-content: center',
+          dot: 'width: 10px; height: 10px; border-radius: 5px; background: ' + (on ? 'var(--primary)' : 'transparent')
+        };
+      }),
+      validities: validities.map((r, i) => ({
+        label: r[1],
+        pressed: s.validity === r[0] ? 'true' : 'false',
+        pick: () => this.setState({ validity: r[0] }),
+        style: segment(s.validity === r[0], i === 0)
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

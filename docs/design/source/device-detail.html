@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Detail zariadenia</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--primary-text)}a:hover{color:var(--primary-hover)}
+@keyframes hc-spin{to{transform:rotate(360deg)}}
+.hc-spin{animation:hc-spin 0.9s linear infinite;transform-origin:50% 50%}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="{{themeVars}}">
+<div style="{{rootStyle}}">
+
+<header style="background: var(--bar); color: var(--on-bar); height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px; box-sizing: border-box">
+<a href="devices.html" aria-label="Späť" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: var(--on-bar)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+</a>
+<h1 style="margin: 0; flex-grow: 1; min-width: 0; font-size: 22px; line-height: 28px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{displayName}}</h1>
+<button type="button" onClick="{{onEdit}}" aria-label="Premenovať" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; border: none; background: none; color: var(--on-bar)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+</button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 24px; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<img src="{{image}}" alt="{{model}}" style="width: 200px; height: 200px; object-fit: contain">
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">{{model}}</span>
+</div>
+
+<div style="display: flex; gap: 8px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="3">
+<div style="flex: 1 1 0; min-width: 0; background: var(--surface); border: 1px solid var(--outline-var); border-radius: 16px; padding: 10px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--text2)">{{t.label}}</span>
+<span style="font-size: 18px; line-height: 24px; font-weight: 500; color: var(--text)">{{t.value}}</span>
+</div>
+</sc-for>
+</div>
+
+<section aria-label="Hlavné ovládanie" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 8px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column">
+<button type="button" role="switch" aria-checked="{{powerChecked}}" onClick="{{onPower}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border: none; background: none; text-align: left; color: var(--text)">
+<span style="display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px; font-weight: 500">Zariadenie</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">{{powerText}}</span>
+</span>
+<span style="{{powerTrack}}"><span style="{{powerThumb}}"></span></span>
+</button>
+<div style="height: 1px; background: var(--outline-var); margin: 4px 0 16px"></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 20px">
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">Cieľová teplota</span>
+<sc-if value="{{targetPending}}" hint-placeholder-val="{{ false }}">
+<svg class="hc-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" style="stroke: var(--primary)" stroke-width="3" stroke-linecap="round" role="img" aria-label="Odosiela sa"><path d="M12 3a9 9 0 1 1-9 9"></path></svg>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px">
+<button type="button" onClick="{{onMinus}}" aria-label="Znížiť teplotu" style="width: 56px; height: 56px; border-radius: 28px; border: none; background: var(--heat); color: var(--on-heat); display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg>
+</button>
+<div style="display: flex; align-items: baseline; gap: 4px; color: var(--text)">
+<span style="font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -0.5px">{{target}}</span>
+<span style="font-size: 24px; line-height: 32px; color: var(--text2)">°C</span>
+</div>
+<button type="button" onClick="{{onPlus}}" aria-label="Zvýšiť teplotu" style="width: 56px; height: 56px; border-radius: 28px; border: none; background: var(--heat); color: var(--on-heat); display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"></path></svg>
+</button>
+</div>
+<span style="align-self: center; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--text2)">{{rangeText}}</span>
+</section>
+
+<section aria-label="Režim" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 16px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 500">Režim</h2>
+<div style="display: flex; height: 44px; border: 1px solid var(--icon); border-radius: 22px; overflow: hidden">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="{{m.style}}">
+<sc-if value="{{m.selected}}" hint-placeholder-val="{{ false }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<span>{{m.label}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{hasFan}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Ventilátor" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 16px 20px 12px; box-sizing: border-box; display: flex; flex-direction: column">
+<h2 style="margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 500">Ventilátor</h2>
+<label style="display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; color: var(--text2)"><span>Rýchlosť</span><span style="font-weight: 500; color: var(--text)">{{fanSpeed}}</span></label>
+<input type="range" min="1" max="10" step="1" value="{{fanSpeed}}" onChange="{{onFanSpeed}}" aria-label="Rýchlosť ventilátora" style="width: 100%; height: 32px; margin: 4px 0 12px; accent-color: var(--primary-text)">
+<label style="display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; color: var(--text2)"><span>Uhol oscilácie</span><span style="font-weight: 500; color: var(--text)">{{angleText}}</span></label>
+<input type="range" min="0" max="350" step="5" value="{{angle}}" onChange="{{onAngle}}" aria-label="Uhol oscilácie" style="width: 100%; height: 32px; margin: 4px 0 4px; accent-color: var(--primary-text)">
+<sc-for list="{{fanSwitches}}" as="s" hint-placeholder-count="1">
+<button type="button" role="switch" aria-checked="{{s.checked}}" onClick="{{s.toggle}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border: none; background: none; text-align: left; color: var(--text)">
+<span style="font-size: 16px; line-height: 24px">{{s.label}}</span>
+<span style="{{s.track}}"><span style="{{s.thumb}}"></span></span>
+</button>
+</sc-for>
+</section>
+</sc-if>
+
+<section aria-label="Ďalšie nastavenia" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 6px 20px; box-sizing: border-box; display: flex; flex-direction: column">
+<sc-for list="{{switches}}" as="s" hint-placeholder-count="2">
+<button type="button" role="switch" aria-checked="{{s.checked}}" onClick="{{s.toggle}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border: none; background: none; text-align: left; color: var(--text)">
+<span style="display: flex; flex-direction: column">
+<span style="font-size: 16px; line-height: 24px">{{s.label}}</span>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">{{s.sub}}</span>
+</span>
+<span style="{{s.track}}"><span style="{{s.thumb}}"></span></span>
+</button>
+</sc-for>
+</section>
+
+<sc-if value="{{hasTimer}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Časovač vypnutia" style="background: var(--surface); border: 1px solid var(--outline-var); border-radius: 24px; padding: 16px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 500">Časovač vypnutia</h2>
+<span style="font-size: 14px; line-height: 20px; color: var(--text2)">{{timerText}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+<sc-for list="{{timerChips}}" as="c" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+</main>
+
+<sc-if value="{{renaming}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(34, 26, 22, 0.4); display: flex; justify-content: center; align-items: flex-start; padding-top: 260px; box-sizing: border-box">
+<div role="dialog" aria-modal="true" aria-labelledby="rename-title" style="width: 320px; background: var(--dialog); border-radius: 28px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h2 id="rename-title" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 400; color: var(--text)">Premenovať</h2>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="rename-input" style="font-size: 12px; line-height: 16px; color: var(--primary-text); font-weight: 500">Názov</label>
+<input id="rename-input" type="text" maxlength="40" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{model}}" style="height: 48px; padding: 0 14px; border: 2px solid var(--primary); border-radius: 8px; background: var(--surface); font-size: 16px; color: var(--text); box-sizing: border-box; outline: none">
+<div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--text2)"><span>Prázdne = názov modelu</span><span>{{counter}}</span></div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{onCancel}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 20px; background: none; color: var(--primary-text); font-size: 14px; font-weight: 500">Zrušiť</button>
+<button type="button" onClick="{{onSave}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 20px; background: none; color: var(--primary-text); font-size: 14px; font-weight: 500">Uložiť</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["tower","panel"],"default":"tower"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.renderVals0() || {};
+    const light = 'display: contents; --bg: #F6F6FB; --surface: #FFFFFF; --text: #16152B; --text2: #4A4963; --icon: #7A7994; --outline-var: #E4E3F2; --outline: #C9C8E0; --primary: #4F46E5; --primary-text: #4338CA; --primary-hover: #3730A3; --on-primary: #FFFFFF; --pc: #E3E1FC; --on-pc: #2B238F; --pcs: #A5A0F5; --on-pcs: #1A1460; --dialog: #EFEEFA; --dis-bg: #ECEBF5; --dis-tx: #6F6E87; --expired: #9A99B0; --offline: #5F5F5F; --nav: #FFFFFF; --sc1: #EEEDFA; --error: #B3261E; --error-c: #F9DEDC; --on-error-c: #410E0B; --off: #C62828; --on: #2E7D32; --fan-icon: #4F46E5; --bar: #4F46E5; --on-bar: #FFFFFF; --on-bar2: #E0DEFF; --heat: #FFE1CC; --on-heat: #5A2300';
+    const dark = 'display: contents; --bg: #15151F; --surface: #1F1F2C; --text: #E6E5F2; --text2: #B5B4CA; --icon: #8D8CA6; --outline-var: #2D2C40; --outline: #423F5C; --primary: #5B52EB; --primary-text: #A9A4FA; --primary-hover: #C8C5FC; --on-primary: #FFFFFF; --pc: #2E2A6B; --on-pc: #E0DEFF; --pcs: #8E87F5; --on-pcs: #120D45; --dialog: #252436; --dis-bg: #262536; --dis-tx: #77768F; --expired: #6E6D85; --offline: #8A8A8A; --nav: #1B1B27; --sc1: #242336; --error: #F2B8B5; --error-c: #8C1D18; --on-error-c: #F9DEDC; --off: #EF6B6B; --on: #5CC264; --fan-icon: #A9A4FA; --bar: #29255F; --on-bar: #FFFFFF; --on-bar2: #D6D3FA; --heat: #5A2A10; --on-heat: #FFD9C2';
+    return Object.assign({}, v, { themeVars: (this.props.dark ?? false) ? dark : light });
+  }
+  constructor(props) {
+    super(props);
+    const tower = (props.variant ?? 'tower') === 'tower';
+    this.state = tower ? {
+      name: 'Obývačka', model: 'Vežový ohrievač T1', image: '../images/tower.png',
+      power: true, current: 21.5, target: 22, min: 12, max: 32,
+      modes: [['heat', 'Kúrenie'], ['fan', 'Ventilátor']], mode: 'heat',
+      hasFan: true, fanSpeed: 4, angle: 90, oscillation: true,
+      switches: { nightMode: false, childLock: false }, hasTimer: true, timer: 84,
+      renaming: false, draft: '', pending: false
+    } : {
+      name: 'Spálňa', model: 'Panelový ohrievač P2', image: '../images/panel.png',
+      power: true, current: 19.0, target: 21, min: 5, max: 45,
+      modes: [['high', 'Vysoký výkon'], ['low', 'Nízky výkon'], ['noHeat', 'Bez kúrenia']], mode: 'high',
+      hasFan: false, switches: { ecoMode: false, childLock: true }, hasTimer: false,
+      renaming: false, draft: '', pending: false
+    };
+  }
+
+  setTarget(t) {
+    const s = this.state;
+    const target = Math.max(s.min, Math.min(s.max, t));
+    if (target === s.target) return;
+    this.setState({ target: target, pending: true });
+    clearTimeout(this.pendingTimer);
+    this.pendingTimer = setTimeout(() => this.setState({ pending: false }), 1500);
+  }
+
+  renderVals0() {
+    const s = this.state;
+    const tower = (this.props.variant ?? 'tower') === 'tower';
+    const temp = (t) => t.toFixed(1).replace('.', ',') + ' °C';
+    const heating = s.power && s.mode !== 'fan' && s.mode !== 'noHeat' && s.current < s.target;
+    const track = (on) => 'width: 52px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 16px; position: relative; transition: background 0.15s; border: 2px solid ' + (on ? 'var(--primary); background: var(--primary)' : 'var(--icon); background: var(--sc1)');
+    const thumb = (on) => 'position: absolute; border-radius: 50%; transition: all 0.15s; ' + (on ? 'top: 2px; left: 22px; width: 24px; height: 24px; background: var(--on-primary)' : 'top: 6px; left: 6px; width: 16px; height: 16px; background: var(--icon)');
+    const toggle = (key) => () => this.setState({ switches: Object.assign({}, s.switches, { [key]: !s.switches[key] }) });
+    const SWITCHES = {
+      ecoMode: ['ECO', 'Úsporný režim'],
+      nightMode: ['Nočný režim', 'Tichší chod, stlmený displej'],
+      childLock: ['Detská poistka', 'Tlačidlá na zariadení sú zamknuté']
+    };
+    const chipBase = 'height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 500; ';
+    const presets = [[null, 'Vyp'], [30, '30 min'], [60, '1 h'], [120, '2 h'], [240, '4 h'], [480, '8 h']];
+    const hm = (m) => (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 ? (m % 60) + ' min' : '');
+
+    const tiles = [{ label: 'Teplota', value: temp(s.current) }, { label: 'Kúrenie', value: heating ? 'Kúri' : 'Nekúri' }];
+    if (s.hasFan) tiles.push({ label: 'Ventilátor', value: s.power ? 'Beží' : 'Stojí' });
+
+    return {
+      rootStyle: 'width: 390px; height: ' + (tower ? 1500 : 1060) + 'px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--bg); font-family: Roboto, system-ui, sans-serif; color: var(--text); display: flex; flex-direction: column',
+      displayName: s.name || s.model,
+      model: s.model,
+      image: s.image,
+      tiles: tiles,
+      powerChecked: s.power ? 'true' : 'false',
+      powerText: s.power ? 'Zapnuté' : 'Vypnuté',
+      powerTrack: track(s.power),
+      powerThumb: thumb(s.power),
+      onPower: () => this.setState({ power: !s.power }),
+      target: String(s.target),
+      targetPending: s.pending,
+      rangeText: s.min + ' – ' + s.max + ' °C',
+      onMinus: () => this.setTarget(s.target - 1),
+      onPlus: () => this.setTarget(s.target + 1),
+      modes: s.modes.map((m, i) => ({
+        label: m[1],
+        selected: m[0] === s.mode,
+        pressed: m[0] === s.mode ? 'true' : 'false',
+        pick: () => this.setState({ mode: m[0] }),
+        style: 'flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: none; font-size: 14px; font-weight: 500; ' + (i > 0 ? 'border-left: 1px solid var(--icon); ' : '') + (m[0] === s.mode ? 'background: var(--pc); color: var(--on-pc)' : 'background: transparent; color: var(--text)')
+      })),
+      hasFan: s.hasFan,
+      fanSpeed: s.fanSpeed,
+      angle: s.angle,
+      angleText: s.angle + '°',
+      onFanSpeed: (e) => this.setState({ fanSpeed: Number(e.target.value) }),
+      onAngle: (e) => this.setState({ angle: Number(e.target.value) }),
+      fanSwitches: s.hasFan ? [{
+        label: 'Oscilácia', checked: s.oscillation ? 'true' : 'false',
+        track: track(s.oscillation), thumb: thumb(s.oscillation),
+        toggle: () => this.setState({ oscillation: !s.oscillation })
+      }] : [],
+      switches: Object.keys(s.switches).map((k) => ({
+        label: SWITCHES[k][0], sub: SWITCHES[k][1],
+        checked: s.switches[k] ? 'true' : 'false',
+        track: track(s.switches[k]), thumb: thumb(s.switches[k]),
+        toggle: toggle(k)
+      })),
+      hasTimer: s.hasTimer,
+      timerText: s.timer ? 'Vypne sa o ' + hm(s.timer).trim() : 'Vypnutý',
+      timerChips: presets.map((p) => {
+        const on = p[0] === null ? !s.timer : s.timerPreset === p[0];
+        return {
+          label: p[1],
+          pressed: on ? 'true' : 'false',
+          pick: () => this.setState({ timer: p[0], timerPreset: p[0] }),
+          style: chipBase + (on ? 'background: var(--pc); border: 1px solid var(--pc); color: var(--on-pc)' : 'background: transparent; border: 1px solid var(--outline); color: var(--text2)')
+        };
+      }),
+      renaming: s.renaming,
+      draft: s.draft,
+      counter: s.draft.length + '/40',
+      onEdit: () => this.setState({ renaming: true, draft: s.name }),
+      onDraft: (e) => this.setState({ draft: e.target.value.slice(0, 40) }),
+      onCancel: () => this.setState({ renaming: false }),
+      onSave: () => this.setState({ renaming: false, name: s.draft.trim() })
+    };
+  }
+}
+</script>
+</body>
+</html>
